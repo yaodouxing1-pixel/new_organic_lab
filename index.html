@@ -149,10 +149,35 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
 @media (prefers-reduced-motion:reduce){.quake{animation:none}}
 @keyframes fxPop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.15);opacity:1}80%{transform:scale(1);opacity:1}100%{opacity:0}}
 @keyframes fxShake{0%,100%{transform:translateX(0);opacity:0}15%{transform:translateX(-14px);opacity:1}30%{transform:translateX(12px)}45%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{opacity:1}}
-#home{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow-y:auto;background:radial-gradient(circle at top,#17294a,#090d16 70%)}
-#home h1{margin:0;font-size:34px;letter-spacing:4px;color:#00f0ff;text-shadow:0 0 14px rgba(0,240,255,.55)}
+#home{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;padding:16px;text-align:center;overflow-y:auto;background:
+ linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px) 0 0/28px 28px,
+ radial-gradient(circle at 50% 0,#1a3157,#090d16 72%)}
+.lab-wrap{margin:auto;width:min(540px,100%);display:flex;flex-direction:column;gap:14px;align-items:center;padding:6px 0}
+.lab-hero{display:flex;flex-direction:column;align-items:center;gap:2px}
+.lab-hero svg{width:84px;height:96px;overflow:visible}
+.lab-hero .liq{animation:labSlosh 3s ease-in-out infinite;transform-origin:50% 100%}
+.lab-hero .bub{fill:none;stroke:#7ff6ff;stroke-width:1.5;animation:labBub 2.6s ease-in infinite}
+.lab-hero .bub:nth-of-type(2){animation-delay:.9s}.lab-hero .bub:nth-of-type(3){animation-delay:1.7s}
+.lab-sub{font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#6fb4c9;letter-spacing:2px}
+.lab-panel{position:relative;width:100%;border:1px solid #2e5082;border-radius:8px;background:rgba(9,18,36,.78);padding:20px 12px 12px;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:inset 0 0 24px rgba(0,240,255,.05)}
+.lab-panel::before,.lab-panel::after{content:"";position:absolute;width:12px;height:12px;border:2px solid #00f0ff;opacity:.8}
+.lab-panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.lab-panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.lab-tag{position:absolute;top:-9px;left:14px;padding:0 8px;background:#0b1830;border:1px solid #2e5082;border-radius:4px;font:700 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;color:#00f0ff}
+.lab-note{margin:0;font-size:12px;color:#8fb3c7}
+.id-row{display:flex;align-items:center;gap:12px;width:100%}
+.id-badge{width:50px;height:50px;border-radius:8px;border:2px solid #f5b301;background:linear-gradient(#1b2740,#0d1526);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+.id-info{flex:1;text-align:left;min-width:0}.id-info b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.id-info small{color:#f5c542}
+#home .id-row button{width:auto;flex:none;padding:10px 14px;font-size:14px}
+.cpu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#home .cpu-grid button{width:100%;padding:12px 6px;font-size:16px}
+#home .cpu-grid .wide{grid-column:1/-1}
+@keyframes labSlosh{0%,100%{transform:skewX(-4deg)}50%{transform:skewX(4deg)}}
+@keyframes labBub{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lab-hero .liq,.lab-hero .bub{animation:none}}
+#home h1{margin:0;font-size:34px;letter-spacing:5px;color:#00f0ff;text-shadow:0 0 14px rgba(0,240,255,.55)}
 #home button{width:min(260px,100%);padding:14px;font-size:17px}
-#myBox{width:min(520px,100%);border:1px solid #2e5082;border-radius:10px;padding:8px}#myBox summary{cursor:pointer;font-weight:bold}
+#myBox{width:100%;border:0;padding:0}#myBox summary{cursor:pointer;font-weight:bold}
 #myList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#home #myList button{width:auto;padding:6px 9px;font-size:12px}#home #myList button.on{background:#084c61;border-color:#00f0ff;box-shadow:0 0 10px rgba(0,240,255,.5)}
 .card.amino-card{border:2px solid #34d399;box-shadow:inset 0 0 12px rgba(52,211,153,.18),0 0 10px rgba(52,211,153,.3)}
 .amino-tag{font-size:9px;font-weight:900;color:#052e1f;background:#6ee7b7;border-radius:6px;padding:1px 5px}
@@ -171,30 +196,84 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
 .cx-head{grid-column:1/-1;color:#ffd166;font-weight:bold;font-size:12px;margin-top:6px}
 #profMsg{min-height:18px;color:#ffd166;font-size:12px}
 button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-weight:bold;box-shadow:0 0 14px rgba(255,23,68,.45)}
+
+/* ===== 固有エフェクト ===== */
+#fxTheme{position:fixed;inset:0;z-index:89;pointer-events:none;overflow:hidden}
+#fxTheme>*{position:absolute;pointer-events:none}
+.tf-flash{inset:0;background:radial-gradient(circle,#fff 0,rgba(255,190,60,.85) 20%,rgba(255,80,0,.45) 50%,transparent 75%);animation:tfFade .7s ease-out both}
+.tf-ring{left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border:7px solid #ffb02e;border-radius:50%;box-shadow:0 0 30px #ff6a00,inset 0 0 20px #ff6a00;animation:tfRing .9s ease-out both}
+.tf-spark{left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#ffd23f;box-shadow:0 0 8px #ff7a00;animation:tfFly 1s ease-out both}
+.tf-thread{height:3px;border-radius:2px;box-shadow:0 0 6px currentColor;animation:tfThread 1s ease-in-out both}
+.tf-weave{inset:0;background:repeating-linear-gradient(45deg,rgba(224,242,254,.28) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(253,230,138,.22) 0 2px,transparent 2px 16px);animation:tfFade 1.2s ease-in-out both}
+.tf-haze{inset:0;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.18) 50%,transparent 75%);animation:tfFade 1.4s ease-out both}
+.tf-dust{border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);animation:tfDust 1.4s ease-out both}
+.tf-wipe{inset:0;transform-origin:left;animation:tfWipe 1.2s ease-in-out both}
+.tf-drip{top:-40px;width:16px;border-radius:0 0 10px 10px;animation:tfDrip 1.1s ease-in both}
+.tf-fire{left:0;right:0;bottom:0;height:62vh;background:linear-gradient(to top,rgba(255,60,0,.9),rgba(255,160,0,.55) 35%,rgba(255,220,80,.2) 65%,transparent);transform-origin:bottom;animation:tfFire 1.1s ease-out both}
+.tf-ember{width:8px;height:8px;border-radius:50%;background:#ffb02e;box-shadow:0 0 10px #ff5a00;animation:tfRise 1.2s ease-out both}
+.tf-bounce{left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:10px solid #f472b6;animation:tfBounce 1.1s cubic-bezier(.3,1.8,.5,.9) both}
+.tf-acid{inset:0;background:radial-gradient(circle at 50% 100%,rgba(163,230,53,.35),transparent 70%);animation:tfFade 1.2s ease-out both}
+.tf-drop{top:-30px;width:14px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#a3e635;box-shadow:0 0 8px #65a30d;animation:tfDrip 1s ease-in both}
+.tf-bubble{bottom:-20px;border:3px solid rgba(190,242,100,.85);border-radius:50%;animation:tfRise 1.2s ease-out both}
+.tf-shard{left:50%;top:50%;width:90px;height:90px;clip-path:polygon(50% 0,100% 100%,0 80%);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(103,232,249,.55));animation:tfShard 1s ease-out both}
+.tf-emoji{font-size:30px;animation:tfRise 1.5s ease-out both}
+.tf-hex{left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;animation:tfHex 1.1s ease-out both}
+@keyframes tfFade{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+@keyframes tfRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(7);opacity:0}}
+@keyframes tfFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@keyframes tfThread{0%{transform:translateX(var(--sx)) rotate(var(--rot));opacity:0}25%{opacity:1}100%{transform:translateX(0) rotate(var(--rot));opacity:0}}
+@keyframes tfDust{0%{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@keyframes tfWipe{0%{transform:scaleX(0);opacity:.92}35%{transform:scaleX(1);opacity:.92}100%{transform:scaleX(1);opacity:0}}
+@keyframes tfDrip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(105vh);opacity:.9}}
+@keyframes tfFire{0%{transform:scaleY(.1);opacity:0}25%{transform:scaleY(1);opacity:1}55%{transform:scaleY(.85)}75%{transform:scaleY(1.05);opacity:.9}100%{transform:scaleY(.9);opacity:0}}
+@keyframes tfRise{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes tfBounce{0%{transform:scale(.1);opacity:1}55%{transform:scale(var(--sc));opacity:.9}100%{transform:scale(calc(var(--sc)*.8));opacity:0}}
+@keyframes tfShard{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot));opacity:0}}
+@keyframes tfHex{0%{transform:scale(.2) rotate(0);opacity:1}100%{transform:scale(5) rotate(60deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#fxTheme{display:none}}
 .lv-head td{background:#1a2744;color:#ffd166;font-weight:bold;position:sticky;top:34px;z-index:1;border-top:2px solid #2e5082}
 .online{display:flex;flex-direction:column;gap:8px;width:min(260px,100%)}.online button{width:100%!important}#roomInput{text-align:center;font-size:17px;min-width:0;text-transform:uppercase}#roomStatus{max-width:340px;color:#ffd166;font-weight:bold;user-select:text}
 #home{justify-content:safe center}
 </style>
 </head>
 <body>
-<div id="home">
-  <h1>ORGANIC LAB</h1>
-  <p>有機化合物を合成して戦うカードバトル<br><small>カードを長押しすると構造式が見られます</small></p>
-  <details id="myBox"><summary>🧪 マイ試薬を選ぶ（<span id="myCount">0 / 2</span>）</summary><div id="myList"></div></details>
-  <p style="margin:0">CPUの強さを選んでください</p>
-  <button class="btn-green" onclick="startGame('weak')">弱い</button>
-  <button class="btn-cyan primary" onclick="startGame('normal')">普通</button>
-  <button class="btn-red" onclick="startGame('strong')">強い</button>
-  <button class="btn-drk" onclick="startGame('drk')">💀 Dr.K（最強）</button>
-  <p style="margin:8px 0 0">🔬 HPなし・与ダメージ累計を競う</p>
-  <button class="btn-purple" onclick="startGame('normal',true)">とことん研究モード</button>
+<div id="home"><div class="lab-wrap">
+  <div class="lab-hero">
+    <svg viewBox="0 0 84 96" aria-hidden="true"><defs><clipPath id="flaskClip"><path d="M33 8h18v26l24 44c3 6-1 12-8 12H17c-7 0-11-6-8-12l24-44z"/></clipPath></defs>
+      <g clip-path="url(#flaskClip)"><g class="liq"><rect x="0" y="56" width="84" height="40" fill="#00f0ff" opacity=".45"/><rect x="0" y="56" width="84" height="3" fill="#aefcff"/></g>
+      <circle class="bub" cx="36" cy="80" r="3"/><circle class="bub" cx="48" cy="84" r="2.4"/><circle class="bub" cx="42" cy="78" r="2"/></g>
+      <path d="M33 8h18v26l24 44c3 6-1 12-8 12H17c-7 0-11-6-8-12l24-44z" fill="none" stroke="#00f0ff" stroke-width="3" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px rgba(0,240,255,.7))"/>
+      <path d="M30 8h24" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/></svg>
+    <h1>ORGANIC LAB</h1>
+    <div class="lab-sub">ORGANIC SYNTHESIS CARD BATTLE</div>
+  </div>
+  <section class="lab-panel"><span class="lab-tag">RESEARCHER ID</span>
+    <div class="id-row"><div class="id-badge">🥼</div>
+      <div class="id-info"><b id="homeProf">ゲスト</b><small id="homeRate">ログインして記録を残そう</small></div>
+      <button class="btn-amber" onclick="openProfile()">ログイン／記録</button></div>
+  </section>
+  <section class="lab-panel"><span class="lab-tag">MY REAGENTS</span>
+    <details id="myBox"><summary>🧪 マイ試薬を選ぶ（<span id="myCount">0 / 2</span>）</summary><div id="myList"></div></details>
+  </section>
+  <section class="lab-panel"><span class="lab-tag">EXPERIMENT</span>
+    <p class="lab-note">対戦するCPUの強さを選んでください ／ カード長押しで構造式</p>
+    <div class="cpu-grid">
+      <button class="btn-green" onclick="startGame('weak')">弱い</button>
+      <button class="btn-cyan primary" onclick="startGame('normal')">普通</button>
+      <button class="btn-red" onclick="startGame('strong')">強い</button>
+      <button class="btn-drk" onclick="startGame('drk')">💀 Dr.K（最強）</button>
+    </div>
+  </section>
+  <section class="lab-panel"><span class="lab-tag">FREE RESEARCH / ONLINE</span>
+    <p class="lab-note">🔬 HPなし・与ダメージ累計を競う</p>
+    <button class="btn-purple" onclick="startGame('normal',true)">とことん研究モード</button>
   <p style="margin:8px 0 0">🌐 オンライン対戦</p>
   <div class="online"><button class="btn-purple" onclick="openRoom(true)">ルームを作成</button>
   <input id="roomInput" class="recipe-search" maxlength="6" placeholder="ルームコード" aria-label="ルームコード" autocomplete="off">
   <button class="btn-amber" onclick="openRoom(false)">コードで参加</button></div>
   <div id="roomStatus" role="status"></div>
-  <button class="btn-amber" onclick="openProfile()">👤 <span id="homeProf">ゲスト</span>（プロフィール・図鑑）</button>
-</div>
+  </section>
+</div></div>
 <header>
 <div class="header-inner">
   <div class="title-row">
@@ -773,6 +852,7 @@ const ACHIEVEMENTS=[
 ];
 function refreshProfUI(){
   $("homeProf").textContent=profile?profile.name:"ゲスト";
+  if($("homeRate")) $("homeRate").textContent=profile?`レート ${profile.stats.rating??1000}（${ratingTitle(profile.stats.rating??1000)}）`:"ログインして記録を残そう";
   if(!$("profModal").classList.contains("open")) return;
   const acc=$("profAccount");
   if(profile){
@@ -1037,6 +1117,71 @@ function playNextFx(){
   if(next[0].includes("heavy")){ document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); }
   fxTimer=setTimeout(playNextFx,next[0].includes("heavy")?1100:600);
 }
+
+/* ===== 固有エフェクト（化合物の系統ごと） ===== */
+const FX_THEME_IDS={
+  nitro:["tnt","picricacid","pnitrophenol","nitrobenzene","nitroglycerin","nitrocellulose"],
+  dye:["sudan1","orange2","methylorange","methylred","parahydroxyazobenzene"],
+  sugar:["glycolaldehyde","alpha_glucose","beta_glucose","fructose","galactose","gluconicacid","sorbitol","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"],
+  fiber:["nylon66","nylon6","vinylon","aramid","pet","pan","acetylcellulose","polyvinylalcohol","hmda","adipicacid","hexanediimine","hexanedial","caprolactam","terephthalicacid","acrylonitrile"],
+  rubber:["butadiene","isoprene","chloroprene","polyisoprene","polybutadiene","sbr","nbr","neoprene"],
+  flame:["combustion","methane","ethane","propane","methanol","ethanol","diethylether"],
+  acid:["formicacid","aceticacid","benzoicacid","salicylicacid","lacticacid","acrylicacid","phthalicacid","sulfanilicacid","benzenesulfonicacid","anthranilicacid","maleicanhydride","phthalicanhydride","aceticanhydride"],
+  resin:["alkyd","pmma","polycarbonate","phenolresin","urearesin","abs","pvc","polystyrene","polyethylene","polypropylene","polyvinylacetate","pla","crosslinkedps","pssa","cation_resin","anion_resin","chloromethylps","sap","polyacrylicacid"],
+  medic:["acetylsalicylicacid","acetaminophen","sulfanilamide","methylsalicylate","paminophenol"],
+  aroma:["benzene","toluene","styrene","cumene","phenol","aniline","naphthalene","naphthol","pxylene","oxylene","divinylbenzene","benzaldehyde","bisphenola","dimethylaniline"]
+};
+const DYE_COLORS={methylorange:"#ff8a1f",methylred:"#e11d48",sudan1:"#e0301e",orange2:"#ff6a00",parahydroxyazobenzene:"#f5c518"};
+function fxThemeOf(c){
+  if(!c) return null;
+  if(c.kind==="amino") return "amino";
+  for(const [t,ids] of Object.entries(FX_THEME_IDS)) if(ids.includes(c.id)) return t;
+  return null;
+}
+function playThemeFx(theme,card,opt={}){
+  if(!theme) return;
+  let box=$("fxTheme");
+  if(!box){ box=document.createElement("div"); box.id="fxTheme"; box.setAttribute("aria-hidden","true"); document.body.appendChild(box); }
+  const R=(a,b)=>a+Math.random()*(b-a);
+  const k=(opt.small?.5:1)*(heavyAttack&&!opt.small?1.6:1);
+  const made=[];
+  const add=(cls,style,html)=>{ const e=document.createElement("div"); e.className=cls; if(style) e.style.cssText=style; if(html) e.innerHTML=html; box.appendChild(e); made.push(e); return e; };
+  const N=n=>Math.max(2,Math.round(n*k));
+  const vw=innerWidth, vh=innerHeight;
+  if(theme==="nitro"){
+    add("tf-flash"); for(let i=0;i<(opt.small?1:3);i++) add("tf-ring",`animation-delay:${i*.12}s`);
+    for(let i=0;i<N(28);i++){ const a=R(0,6.283), d=R(120,Math.max(vw,vh)*.55); add("tf-spark",`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;background:${["#ffd23f","#ff9a1f","#fff"][i%3]}`); }
+    if(!opt.small){ document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); }
+  } else if(theme==="fiber"){
+    add("tf-weave");
+    for(let i=0;i<N(18);i++) add("tf-thread",`top:${R(5,95)}vh;left:-10vw;width:120vw;color:${["#e0f2fe","#fde68a","#f5d0fe","#bbf7d0"][i%4]};background:currentColor;--sx:${i%2?-70:70}vw;--rot:${R(-22,22)}deg;animation-delay:${R(0,.35)}s`);
+  } else if(theme==="sugar"){
+    add("tf-haze");
+    for(let i=0;i<N(60);i++){ const s=R(3,9); add("tf-dust",`left:${R(5,95)}vw;top:${R(20,90)}vh;width:${s}px;height:${s}px;--dx:${R(-40,40)}px;--dy:${R(-130,-30)}px;animation-delay:${R(0,.5)}s`); }
+  } else if(theme==="dye"){
+    const col=DYE_COLORS[card&&card.id]||"#a855f7";
+    add("tf-wipe",`background:linear-gradient(90deg,${col},${col} 85%,rgba(255,255,255,.35))`);
+    for(let i=0;i<N(10);i++) add("tf-drip",`left:${R(2,96)}vw;height:${R(40,110)}px;background:${col};animation-delay:${R(.15,.55)}s`);
+  } else if(theme==="flame"){
+    add("tf-fire"); for(let i=0;i<N(22);i++) add("tf-ember",`left:${R(5,95)}vw;bottom:${R(0,20)}vh;--dx:${R(-50,50)}px;--dy:${-R(150,420)}px;animation-delay:${R(0,.5)}s`);
+  } else if(theme==="rubber"){
+    for(let i=0;i<(opt.small?2:4);i++) add("tf-bounce",`--sc:${3.2+i*1.4};border-color:${["#f472b6","#fda4af","#a78bfa","#94a3b8"][i]};animation-delay:${i*.1}s`);
+  } else if(theme==="acid"){
+    add("tf-acid");
+    for(let i=0;i<N(14);i++) add("tf-drop",`left:${R(3,97)}vw;animation-delay:${R(0,.6)}s`);
+    for(let i=0;i<N(12);i++){ const s=R(10,26); add("tf-bubble",`left:${R(5,95)}vw;width:${s}px;height:${s}px;--dx:${R(-20,20)}px;--dy:${-R(120,360)}px;animation-delay:${R(0,.6)}s`); }
+  } else if(theme==="resin"){
+    for(let i=0;i<N(14);i++){ const a=R(0,6.283), d=R(120,Math.max(vw,vh)*.5); add("tf-shard",`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--rot:${R(-300,300)}deg;width:${R(50,130)}px;height:${R(50,130)}px`); }
+  } else if(theme==="amino"){
+    add("tf-acid","background:radial-gradient(circle,rgba(52,211,153,.3),transparent 70%)");
+    for(let i=0;i<N(14);i++) add("tf-emoji",`left:${R(5,92)}vw;top:${R(55,95)}vh;--dx:${R(-60,60)}px;--dy:${-R(150,420)}px;animation-delay:${R(0,.6)}s`).textContent="🧬";
+  } else if(theme==="aroma"){
+    for(let i=0;i<(opt.small?2:4);i++) add("tf-hex",`animation-delay:${i*.15}s`,'<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="none" stroke="#00f0ff" stroke-width="3" style="filter:drop-shadow(0 0 6px #00f0ff)"/></svg>');
+  } else if(theme==="medic"){
+    for(let i=0;i<N(16);i++) add("tf-emoji",`left:${R(5,92)}vw;top:${R(55,95)}vh;--dx:${R(-50,50)}px;--dy:${-R(150,400)}px;animation-delay:${R(0,.6)}s;color:#fff`).textContent=i%3?"✚":"💊";
+  }
+  setTimeout(()=>made.forEach(e=>e.remove()),1900);
+}
 let heavyAttack=false;
 function showFx(type,text){ if(heavyAttack&&(type==="damage"||type==="counter")) type+=" heavy"; fxQueue.push([type,text]); if(!fxTimer) playNextFx(); }
 function clearFx(){ clearTimeout(fxTimer); fxQueue=[]; playNextFx(); }
@@ -1045,6 +1190,7 @@ function notifyAttack(who,a){
   n.textContent=a?`⚔️ [Turn ${game.turn}] ${who}の攻撃：${a.name} (${a.formula}) Lv.${a.lv}${a.supName?` ＋${a.supName}の支援（有効Lv.${a.effLv}）`:""}`:"";
   n.style.display=a?"block":"none";
   heavyAttack=!!a&&a.lv>=5;
+  if(a) playThemeFx(fxThemeOf(a),a);
   if(a) showFx(heavyAttack?"attack heavy":"attack",heavyAttack?`💥 ${who}の大技！ ${a.name}（Lv.${a.lv}）`:`⚔️ ${who}の攻撃！ ${a.name}`);
 }
 function resolveAttackWithPolymerDefense(attacker,defenderField,attackerOwner,attackerField=[]){
@@ -1077,6 +1223,7 @@ function resolveAttackWithPolymerDefense(attacker,defenderField,attackerOwner,at
     : "（カウンター反撃: 0 DMG）";
   const msg=`🛡️ ${shield.name} (RANK ${shield.rank}) が ${attacker.name} (Lv.${attacker.lv}) の攻撃を無効化して消費！ ${counterText}`;
   addLog(msg,"shield");
+  playThemeFx(fxThemeOf(shield),shield,{small:true});
   showFx("counter",cDmg>0?`🛡️ カウンター！ ${shield.name}`:`🛡️ ブロック！ ${shield.name}`);
   if(cb){
     showFx("counter",`↩️ カウンター返し！ ${cb.name}`);
@@ -1766,6 +1913,7 @@ function onMessage(m){
     if(cbCard){
       const k=game.playerField.findIndex(c=>c.id===cbCard.id);
       if(k!==-1) game.playerField.splice(k,1);
+      playThemeFx(fxThemeOf(cbCard),cbCard,{small:true});
       showFx("counter",`↩️ カウンター返し！ ${cbCard.name}`);
       addLog(`相手のシールドに防がれたが、${cbCard.name} (RANK ${cbCard.rank}) のカウンター返しで反撃を打ち消した！`,"shield");
     } else if(m.blocked){
