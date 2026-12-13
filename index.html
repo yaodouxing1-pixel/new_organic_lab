@@ -164,6 +164,31 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
 .lab-panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:8px}
 .lab-panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:8px}
 .lab-tag{position:absolute;top:-9px;left:14px;padding:0 8px;background:#0b1830;border:1px solid #2e5082;border-radius:4px;font:700 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;color:#00f0ff}
+
+/* ===== 研究員 ===== */
+.rs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+#home .rs-grid button{width:100%;padding:8px 4px;font-size:12px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:2px}
+#home .rs-grid button b{font-size:13px}
+#home .rs-grid button small{color:#f5c542;font-weight:700}
+#home .rs-grid button.on{background:#084c61;border-color:#00f0ff;box-shadow:0 0 10px rgba(0,240,255,.5)}
+.rs-dot{width:22px;height:22px;border-radius:50%;border:2px solid #e8f1fb;display:inline-block}
+#rsInfo{font-size:12.5px;color:#a9c4d6;text-align:left;width:100%;line-height:1.6;margin:0}
+#rsInfo b{color:#e6f1ff}
+#chrLine{font-size:12px;color:#f5c542;margin-left:8px}
+
+/* ===== 研究員バフ演出 ===== */
+.cf-aura{left:50%;top:58%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;background:radial-gradient(circle,var(--cf,#ffd23f) 0,transparent 68%);mix-blend-mode:screen;animation:cfAura 1.3s ease-out both}
+.cf-ring{left:50%;top:58%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px dashed var(--cf,#ffd23f);box-shadow:0 0 18px var(--cf,#ffd23f);animation:cfRing 1.4s ease-out both}
+.cf-star{font-size:22px;color:var(--cf,#ffd23f);text-shadow:0 0 10px var(--cf,#ffd23f);animation:tfRise 1.5s ease-out both}
+.cf-badge{left:50%;top:14%;transform:translateX(-50%);white-space:nowrap;padding:8px 16px;border-radius:999px;border:2px solid var(--cf,#ffd23f);background:rgba(8,13,24,.9);color:#fff;font-weight:900;font-size:15px;letter-spacing:1px;box-shadow:0 0 18px var(--cf,#ffd23f);animation:cfBadge 1.8s ease-out both}
+.cf-badge b{color:var(--cf,#ffd23f)}
+@keyframes cfAura{0%{transform:scale(.2);opacity:0}25%{opacity:.95}100%{transform:scale(5);opacity:0}}
+@keyframes cfRing{0%{transform:scale(.3) rotate(0);opacity:1}100%{transform:scale(4.2) rotate(120deg);opacity:0}}
+@keyframes cfBadge{0%{transform:translate(-50%,-30px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.08);opacity:1}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{transform:translate(-50%,-8px) scale(1);opacity:0}}
+
+#structSvg svg{width:100%;max-height:230px;display:block;margin:6px auto 0}
+#structNote{display:none;text-align:left;margin-top:12px;padding-top:10px;border-top:1px solid #2e5082;font-size:13px;line-height:1.75;color:#cbd5e1}
+#structNote b{color:#7dd3fc}
 .lab-note{margin:0;font-size:12px;color:#8fb3c7}
 .id-row{display:flex;align-items:center;gap:12px;width:100%}
 .id-badge{width:50px;height:50px;border-radius:8px;border:2px solid #f5b301;background:linear-gradient(#1b2740,#0d1526);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
@@ -255,6 +280,10 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
   <section class="lab-panel"><span class="lab-tag">MY REAGENTS</span>
     <details id="myBox"><summary>🧪 マイ試薬を選ぶ（<span id="myCount">0 / 2</span>）</summary><div id="myList"></div></details>
   </section>
+  <section class="lab-panel"><span class="lab-tag">RESEARCHER</span>
+    <div class="rs-grid" id="rsGrid"></div>
+    <p id="rsInfo"></p>
+  </section>
   <section class="lab-panel"><span class="lab-tag">EXPERIMENT</span>
     <p class="lab-note">対戦するCPUの強さを選んでください ／ カード長押しで構造式</p>
     <div class="cpu-grid">
@@ -289,7 +318,7 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
   <div id="attackNotice" role="status" style="display:none;padding:8px 12px;border-radius:8px;border:1px solid #fb7185;background:#4f1422;font-weight:bold;font-size:13px;"></div>
   <div class="status-grid">
     <div class="hp-card">
-      <div class="hp-top"><strong class="you">PLAYER (YOU)</strong><span class="hpwrap">HP <strong id="playerHpText">100</strong> / 100</span><span id="dealtLine" style="display:none">与ダメージ累計 <strong id="dealtText">0</strong> pt</span></div>
+      <div class="hp-top"><strong class="you">PLAYER (YOU)</strong><span id="chrLine"></span><span class="hpwrap">HP <strong id="playerHpText">100</strong> / 100</span><span id="dealtLine" style="display:none">与ダメージ累計 <strong id="dealtText">0</strong> pt</span></div>
       <div class="hp-track" id="playerHpTrack"><div class="hp-fill" id="playerHpBar" style="width:100%"></div></div>
     </div>
     <div class="hp-card">
@@ -305,8 +334,10 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
 <div class="modal-box" style="max-width:460px;text-align:center">
   <div class="modal-header"><h2 id="structTitle"></h2><button class="btn-red btn-sm" onclick="structModal.classList.remove('open')">✕ 閉じる</button></div>
   <div id="structFormula" style="color:#93c5fd;font-family:'Courier New',monospace;margin-bottom:8px"></div>
+  <div id="structSvg"></div>
   <pre id="structBody" style="font-size:20px;line-height:1.7;white-space:pre-wrap;margin:10px 0;font-family:'Courier New',monospace;color:#f8fafc"></pre>
   <div id="structInfo" style="color:#ffd166;font-weight:bold"></div>
+  <div id="structNote"></div>
 </div></div>
 <div class="modal-backdrop" id="recipeModal" onclick="if(event.target===this) toggleRecipeModal(false)">
 <div class="modal-box">
@@ -463,6 +494,8 @@ const COMPOUNDS = [
   AA("glycine","グリシン","H₂NCH₂COOH",3,0,"🧬"), AA("alanine","アラニン","H₂NCH(CH₃)COOH",3,0,"🧬"),
   AA("asparticacid","アスパラギン酸","HOOCCH₂CH(NH₂)COOH",3,0,"🧬"), AA("betaalanine","β-アラニン","H₂NCH₂CH₂COOH",3,0,"🧬"),
   AA("serine","セリン","H₂NCH(CH₂OH)COOH",5,0,"🧬"), AA("threonine","トレオニン","H₂NCH(CH(OH)CH₃)COOH",5,0,"🧬"),
+  M("cinnamicacid","ケイ皮酸","C₆H₅CH=CHCOOH",7,"🌰"),
+  AA("phenylalanine","フェニルアラニン","C₆H₅CH₂CH(NH₂)COOH",8,0,"🧬"),
   M("glycolaldehyde","グリコールアルデヒド","HOCH₂CHO",4,"🍬"),
   M("alpha_glucose","α-グルコース","C₆H₁₂O₆",7,"🍬"),
   M("beta_glucose","β-グルコース","C₆H₁₂O₆",7,"🍬"),
@@ -470,6 +503,12 @@ const COMPOUNDS = [
   M("galactose","ガラクトース","C₆H₁₂O₆",7,"🥛"),
   M("gluconicacid","グルコン酸","C₆H₁₂O₇",8,"🧪"),
   M("sorbitol","ソルビトール","C₆H₁₄O₆",8,"🍬"),
+  M("sorbose","L-ソルボース","C₆H₁₂O₆",9,"🍬"), M("ketogulonicacid","2-ケト-L-グロン酸","C₆H₁₀O₇",10,"🧪"), M("ascorbicacid","ビタミンC（アスコルビン酸）","C₆H₈O₆",11,"🍊"),
+  M("methylnaphthalene","2-メチルナフタレン","C₁₁H₁₀",6,"🧿"), M("menadione","ビタミンK₃（メナジオン）","C₁₁H₈O₂",7,"🥬"),
+  M("picoline","3-ピコリン","C₆H₇N",4,"🧪"), M("niacin","ビタミンB₃（ニコチン酸）","C₆H₅NO₂",5,"🥜"), M("nicotinamide","ビタミンB₃（ニコチンアミド）","C₆H₆N₂O",6,"🥩"),
+  M("isobutyraldehyde","イソブチルアルデヒド","(CH₃)₂CHCHO",3,"🧪"), M("pantolactone","パントラクトン","C₆H₁₀O₃",5,"🧪"), M("pantothenicacid","ビタミンB₅（パントテン酸）","C₉H₁₇NO₅",8,"🥚"),
+  M("hydroxypicoline","3-ヒドロキシ-2-メチルピリジン","C₆H₇NO",5,"🧪"), M("pyridoxine","ビタミンB₆（ピリドキシン）","C₈H₁₁NO₃",8,"🍌"),
+  M("citral","シトラール","C₁₀H₁₆O",4,"🍋"), M("ionone","β-イオノン","C₁₃H₂₀O",7,"🌸"), M("retinol","ビタミンA（レチノール）","C₂₀H₃₀O",8,"🥕"),
   M("maltose","マルトース（麦芽糖）","C₁₂H₂₂O₁₁",14,"🍞"),
   M("cellobiose","セロビオース","C₁₂H₂₂O₁₁",14,"🌿"),
   M("trehalose","トレハロース","C₁₂H₂₂O₁₁",14,"🍄"),
@@ -515,7 +554,11 @@ const COMPOUNDS = [
   P("polyvinylalcohol","ポリビニルアルコール","-(CH₂-CH(OH))n-",4,15,"🔷"),
   P("pet","ポリエチレンテレフタラート","PET / -(OC-C₆H₄-COO-C₂H₄)n-",5,20,"💎"),
   P("nylon66","ナイロン66","-(NH(CH₂)₆NHCO(CH₂)₄CO)n-",8,35,"🪢"),
-  P("vinylon","ビニロン","アセタール化PVA繊維",6,25,"👑")
+  P("vinylon","ビニロン","アセタール化PVA繊維",6,25,"👑"),
+  P("nylon3","ナイロン3","-[NH-CH₂CH₂-CO]n-",3,10,"🧦"),
+  P("polyasparticacid","ポリアスパラギン酸","-[NH-CH(CH₂COOH)-CO]n-",3,10,"🌱"),
+  P("silk","絹（フィブロイン）","-[NH-CH₂-CO-NH-CH(CH₃)-CO]n-",5,20,"🪡"),
+  P("polyvinylcinnamate","ポリケイ皮酸ビニル（感光性樹脂）","-(CH₂-CH(OCOCH=CHC₆H₅))n-",11,50,"🔆")
 ];
 
 const S = (id,name,formula,emoji) => ({id,name,formula,emoji});
@@ -533,11 +576,14 @@ const STRUCT={"methane": "H₃C–H", "ethane": "H₃C–CH₃", "propane": "H�
 Object.assign(STRUCT,{"dimethylaniline": "⬡–N(CH₃)₂", "anthranilicacid": "⬡（隣り合う位置に –NH₂ と –COOH：オルト）", "methylorange": "NaO₃S–⬡–N=N–⬡–N(CH₃)₂（どちらの環もパラ位）", "methylred": "HOOC–⬡–N=N–⬡–N(CH₃)₂\\n（COOHはアゾ基のオルト位、N(CH₃)₂はパラ位）"});
 Object.assign(STRUCT,{"hcn": "H–C≡N", "acrylonitrile": "H₂C=CH–C≡N", "glycine": "H₂N–CH₂–COOH", "alanine": "H₂N–CH(CH₃)–COOH", "asparticacid": "HOOC–CH₂–CH(NH₂)–COOH", "betaalanine": "H₂N–CH₂–CH₂–COOH", "serine": "H₂N–CH(CH₂OH)–COOH", "threonine": "H₂N–CH(CH(OH)CH₃)–COOH", "pan": "–[CH₂–CH(C≡N)]n–", "nbr": "–[CH₂–CH=CH–CH₂]n–[CH₂–CH(C≡N)]m–", "abs": "–[CH₂–CH(C≡N)]–[CH₂–CH=CH–CH₂]–[CH₂–CH(⬡)]–\\n（3種のモノマーの共重合）"});
 Object.assign(STRUCT,{"glycolaldehyde": "HOCH₂–CHO\n（最も小さい糖・ホルモース反応の中間体）", "alpha_glucose": "α-D-グルコピラノース（六員環）\nC1の–OHが環の下向き＝α型\n鎖状：OHC–(CHOH)₄–CH₂OH", "beta_glucose": "β-D-グルコピラノース（六員環）\nC1の–OHが環の上向き＝β型\n鎖状：OHC–(CHOH)₄–CH₂OH", "fructose": "D-フルクトース（ケトース）\n鎖状：HOCH₂–CO–(CHOH)₃–CH₂OH\n環状はフラノース／ピラノース", "galactose": "D-ガラクトース\nグルコースと4位の–OHの向きだけが違う\n鎖状：OHC–(CHOH)₄–CH₂OH", "gluconicacid": "HOCH₂–(CHOH)₄–COOH\n（グルコースのアルデヒド基が酸化されたもの）", "sorbitol": "HOCH₂–(CHOH)₄–CH₂OH\n（グルコースのアルデヒド基が還元されたもの）", "maltose": "α-グルコース –(α-1,4結合)– グルコース\n還元性あり（デンプンの分解で生じる）", "cellobiose": "β-グルコース –(β-1,4結合)– グルコース\n還元性あり（セルロースの基本単位）", "trehalose": "α-グルコース –(α,α-1,1結合)– α-グルコース\n還元性なし（非還元糖）", "sucrose": "α-グルコース –(α1→β2結合)– β-フルクトース\n還元性なし（非還元糖）。加水分解で転化糖", "lactose": "β-ガラクトース –(β-1,4結合)– グルコース\n還元性あり（乳糖）", "starch": "–[α-グルコース–(α-1,4結合)]n–\nらせん構造・分枝あり（アミロペクチンはα-1,6も）", "glycogen": "–[α-グルコース–(α-1,4／α-1,6結合)]n–\n枝分かれが非常に多い（動物のデンプン）", "cellulose": "–[β-グルコース–(β-1,4結合)]n–\n直線状。水素結合で束になり丈夫な繊維", "nitrocellulose": "[C₆H₇O₂(ONO₂)₃]n\nグルコース単位の3つの–OHが硝酸エステルに（綿火薬）", "acetylcellulose": "[C₆H₇O₂(OCOCH₃)₃]n\n3つの–OHがアセチル化（アセテート繊維・フィルム）"});
+Object.assign(STRUCT,{"sorbose":"L-ソルボース（ケトヘキソース）\nHOCH₂–C(=O)–（CHOH）₃–CH₂OH","ketogulonicacid":"HOOC–C(=O)–（CHOH）₃–CH₂OH","ascorbicacid":"五員環ラクトン＋エンジオール\n（ビタミンC：抗酸化・コラーゲン合成）","methylnaphthalene":"ナフタレンの2位に –CH₃","menadione":"2-メチル-1,4-ナフトキノン\n（ビタミンK₃：血液凝固）","picoline":"ピリジン環の3位に –CH₃","niacin":"ピリジン環の3位に –COOH\n（ビタミンB₃：ナイアシン）","nicotinamide":"ピリジン環の3位に –C(=O)NH₂\n（ビタミンB₃：ナイアシンアミド）"});
+Object.assign(STRUCT,{"isobutyraldehyde":"(CH₃)₂CH–CHO","pantolactone":"環状エステル（γ-ラクトン）\nα-OH、β位にジメチル","pantothenicacid":"HOCH₂–C(CH₃)₂–CH(OH)–C(=O)–NH–CH₂CH₂–COOH","hydroxypicoline":"ピリジン環の2位に –CH₃、3位に –OH","pyridoxine":"ピリジン環：2位 –CH₃、3位 –OH、\n4位・5位 –CH₂OH","citral":"(CH₃)₂C=CH–CH₂CH₂–C(CH₃)=CH–CHO","ionone":"トリメチルシクロヘキセン環に\n–CH=CH–C(=O)–CH₃","retinol":"トリメチルシクロヘキセン環＋共役ポリエン鎖\n末端 –CH₂OH"});
+Object.assign(STRUCT,{"cinnamicacid":"C₆H₅–CH=CH–COOH\n（トランス体）","phenylalanine":"C₆H₅–CH₂–CH(NH₂)–COOH","nylon3":"–[NH–CH₂CH₂–CO]n–","polyasparticacid":"–[NH–CH(CH₂COOH)–CO]n–","silk":"–[NH–CH₂–CO–NH–CH(CH₃)–CO]n–\n（Gly–Alaの繰り返し）","polyvinylcinnamate":"–(CH₂–CH(O–CO–CH=CH–C₆H₅))n–\n側鎖のC=Cが光で架橋"});
 Object.assign(STRUCT,{"lacticacid": "CH₃–CH(OH)–COOH\n（不斉炭素をもつヒドロキシ酸）", "divinylbenzene": "ベンゼン環の1,4位（または1,3位）に –CH=CH₂ が2つ\n（架橋剤）", "trimethylamine": "N(CH₃)₃\n（第三級アミン）", "pla": "–[O–CH(CH₃)–CO]n–\n（乳酸のポリエステル・生分解性）", "crosslinkedps": "ポリスチレン鎖どうしを\nジビニルベンゼン由来の橋で結んだ三次元網目", "pssa": "–[CH₂–CH(C₆H₄–SO₃H)]n–\n（水に溶ける高分子電解質）", "cation_resin": "架橋PSのベンゼン環に –SO₃H\nNa⁺ などの陽イオンと H⁺ を交換する", "chloromethylps": "架橋PSのベンゼン環に –CH₂Cl\n（陰イオン交換樹脂の前駆体）", "anion_resin": "架橋PSのベンゼン環に –CH₂–N⁺(CH₃)₃ Cl⁻\nCl⁻ などの陰イオンを交換する", "hcl": "H–Cl"});
 Object.assign(STRUCT,{"vinylchloride": "H₂C=CH–Cl", "chloroprene": "H₂C=C(Cl)–CH=CH₂", "acrylicacid": "H₂C=CH–COOH", "mma": "H₂C=C(CH₃)–COO–CH₃", "urea": "H₂N–CO–NH₂", "caprolactam": "六員環でなく七員環のラクタム\n(CH₂)₅–C(=O)–NH（環状アミド）", "bisphenola": "HO–C₆H₄–C(CH₃)₂–C₆H₄–OH", "pvc": "–[CH₂–CHCl]n–", "neoprene": "–[CH₂–C(Cl)=CH–CH₂]n–", "polyacrylicacid": "–[CH₂–CH(COOH)]n–", "sap": "–[CH₂–CH(COONa)]n–\n水を大量に抱え込む（紙おむつ）", "pmma": "–[CH₂–C(CH₃)(COOCH₃)]n–\n透明で硬い（アクリル板）", "urearesin": "–[NH–CO–NH–CH₂]n–\n（熱硬化性・ユリア樹脂）", "nylon6": "–[NH–(CH₂)₅–CO]n–", "polycarbonate": "–[O–C₆H₄–C(CH₃)₂–C₆H₄–O–CO]n–\n（透明で割れにくい）"});
 const R = (cat,inp,out,label) => ({cat,in:inp,out,label});
 const isPiercing = c => ["combustion","tnt","picricacid","nitroglycerin"].includes(c.id);
-const canBlock = (shield,a) => { const lv=a.effLv||a.lv; return isPiercing(a) ? shield.rank>lv+1 : shield.rank>=lv; };
+const canBlock = (shield,a) => { const lv=a.effLv||a.lv; return isPiercing(a) ? shield.rank>lv : shield.rank>=lv; };
 const A="ALIPHATIC", B="AROMATIC", C="POLYMER";
 const RECIPES = [
   R("ALIPHATIC",["acetylene","hcl"],["vinylchloride"],"アセチレンへの塩化水素付加（塩化ビニル）"),
@@ -575,6 +621,22 @@ const RECIPES = [
   R("ALIPHATIC",["beta_glucose","naoh"],["fructose"],"異性化（グルコース→フルクトース）"),
   R("ALIPHATIC",["alpha_glucose","hydrogen"],["sorbitol"],"グルコースの還元（ソルビトール）"),
   R("ALIPHATIC",["beta_glucose","hydrogen"],["sorbitol"],"グルコースの還元（ソルビトール）"),
+  R("ALIPHATIC",["sorbitol","oxygen"],["sorbose"],"ソルビトールの発酵酸化（L-ソルボース）"),
+  R("ALIPHATIC",["sorbose","kmno4"],["ketogulonicacid"],"ソルボースの酸化（2-ケト-L-グロン酸）"),
+  {...R("ALIPHATIC",["ketogulonicacid","sulfuric"],["ascorbicacid"],"酸触媒でラクトン化・エノール化（ビタミンC）"),heal:"ビタミンC",keep:true},
+  R("AROMATIC",["naphthalene","methylchloride_alcl3"],["methylnaphthalene"],"ナフタレンのメチル化（2-メチルナフタレン）"),
+  {...R("AROMATIC",["methylnaphthalene","kmno4"],["menadione"],"2-メチルナフタレンの酸化（ビタミンK₃）"),heal:"ビタミンK",keep:true},
+  R("AROMATIC",["acetaldehyde","formaldehyde","ammonia"],["picoline"],"アルデヒドとアンモニアの縮合（3-ピコリン・チチバビン合成の簡略）"),
+  {...R("AROMATIC",["picoline","kmno4"],["niacin"],"3-ピコリンの酸化（ビタミンB₃・ニコチン酸）"),heal:"ビタミンB₃",keep:true},
+  {...R("AROMATIC",["niacin","ammonia"],["nicotinamide"],"ニコチン酸のアミド化（ビタミンB₃・ニコチンアミド）"),heal:"ビタミンB₃",keep:true},
+  R("ALIPHATIC",["propene","formaldehyde","hydrogen"],["isobutyraldehyde"],"プロペンのヒドロホルミル化（簡略・イソブチルアルデヒド）"),
+  R("ALIPHATIC",["isobutyraldehyde","formaldehyde","hcn","water"],["pantolactone"],"アルドール付加→シアノヒドリン→加水分解・ラクトン化（パントラクトン）"),
+  {...R("ALIPHATIC",["pantolactone","betaalanine","heat"],["pantothenicacid"],"パントラクトンとβ-アラニンのアミド化（ビタミンB₅）"),heal:"ビタミンB₅",keep:true},
+  R("AROMATIC",["picoline","sulfuric","naoh"],["hydroxypicoline"],"ピコリンのスルホン化・アルカリ融解（3-ヒドロキシ-2-メチルピリジン）"),
+  {...R("AROMATIC",["hydroxypicoline","formaldehyde","formaldehyde"],["pyridoxine"],"ヒドロキシメチル化を2回（ビタミンB₆）"),heal:"ビタミンB₆",keep:true},
+  R("ALIPHATIC",["isoprene","isoprene","oxygen"],["citral"],"イソプレン2分子の結合・酸化（シトラール・簡略）"),
+  R("ALIPHATIC",["citral","acetone","naoh","sulfuric"],["ionone"],"アルドール縮合→酸で環化（β-イオノン）"),
+  {...R("ALIPHATIC",["ionone","acetylene","hydrogen"],["retinol"],"炭素鎖の延長（ビタミンA・簡略）"),heal:"ビタミンA",keep:true},
   {...R("ALIPHATIC",["alpha_glucose","tollens"],["gluconicacid"],"α-グルコースの銀鏡反応（グルコン酸）"),heal:"銀"},
   {...R("ALIPHATIC",["alpha_glucose","fehling"],["gluconicacid"],"α-グルコースのフェーリング反応（グルコン酸）"),heal:"銅"},
   {...R("ALIPHATIC",["beta_glucose","tollens"],["gluconicacid"],"β-グルコースの銀鏡反応（グルコン酸）"),heal:"銀"},
@@ -613,6 +675,12 @@ const RECIPES = [
   R("ALIPHATIC",["acrylonitrile","ammonia","water"],["betaalanine"],"アクリロニトリルのアミノ化・加水分解（β-アラニン）"),
   R("ALIPHATIC",["glycine","formaldehyde"],["serine"],"グリシンのヒドロキシメチル化（セリン）"),
   R("ALIPHATIC",["glycine","acetaldehyde"],["threonine"],"グリシンのアルドール型付加（トレオニン）"),
+  R("AROMATIC",["benzaldehyde","aceticanhydride","naoh"],["cinnamicacid","aceticacid"],"パーキン反応（ケイ皮酸）"),
+  R("AROMATIC",["cinnamicacid","ammonia"],["phenylalanine"],"ケイ皮酸へのアンモニア付加（フェニルアラニン）"),
+  R("POLYMER",["betaalanine","polymerization"],["nylon3"],"β-アラニンの縮合重合（ナイロン3）"),
+  R("POLYMER",["asparticacid","polymerization"],["polyasparticacid"],"アスパラギン酸の縮合重合（ポリアスパラギン酸）"),
+  R("POLYMER",["glycine","alanine","polymerization"],["silk"],"グリシンとアラニンの縮合重合（絹フィブロイン型ペプチド）"),
+  R("POLYMER",["polyvinylalcohol","cinnamicacid"],["polyvinylcinnamate"],"PVAのケイ皮酸エステル化（感光性樹脂）"),
   R("POLYMER",["acrylonitrile","polymerization"],["pan"],"アクリロニトリルの付加重合（PAN）"),
   R("POLYMER",["butadiene","acrylonitrile","polymerization"],["nbr"],"ブタジエンとアクリロニトリルの共重合（NBR）"),
   R("POLYMER",["acrylonitrile","butadiene","styrene","polymerization"],["abs"],"ABS樹脂の共重合"),
@@ -776,7 +844,7 @@ const RECIPES = [
 ];
 
 const MAIN_WEIGHTS = {ethylene:1.5,acetylene:1.5,benzene:2.5};
-const SUB_WEIGHTS = {water:2,oxygen:2.5,kmno4:2,polymerization:1.5,mercury_cat:1.5,phosphoric_cat:1.5};
+const SUB_WEIGHTS = {water:2,oxygen:2.5,kmno4:2,polymerization:3,mercury_cat:1.5,phosphoric_cat:1.5};
 const UNLOCKED_WEIGHT=1, EXCHANGE_LIMIT=2;
 const MAX_FIELD=8, DRAW_MAIN_TARGET=6, DRAW_SUB_TARGET=10, RETREAT_MAIN_CAP=8, RETREAT_SUB_CAP=12;
 const CPU_LEVELS={
@@ -924,6 +992,63 @@ function restoreLast(){
   refreshProfUI();
 }
 function showHome(){ clearFx(); toggleRecipeModal(false); $("home").style.display="flex"; }
+
+/* ===== 研究員（固有バフ） ===== */
+const RESEARCHERS=[
+ {id:"dyna",name:"爆轟 ダイナ",hair:"#ff7a3d",fam:"nitro",label:"ニトロ系",dmg:5,lv:1,heal:5,uname:"爆風の追い風"},
+ {id:"yori",name:"織部 ヨリ",hair:"#a78bfa",fam:"fiber",label:"繊維系",dmg:5,lv:1,heal:0,uname:"張りの強さ"},
+ {id:"shuga",name:"白砂 シュガ",hair:"#f1f5f9",fam:"sugar",label:"糖類",dmg:5,lv:0,heal:5,uname:"甘い蓄え"},
+ {id:"pain",name:"彩 ペイン",hair:"#f43f5e",fam:"dye",label:"染料系",dmg:5,lv:1,heal:5,uname:"色彩の勢い"},
+ {id:"fire",name:"火渡 ホムラ",hair:"#ef4444",fam:"flame",label:"炎系",dmg:5,lv:1,heal:0,uname:"高温の勢い"},
+ {id:"gomu",name:"弾 ゴム太",hair:"#38bdf8",fam:"rubber",label:"ゴム系",dmg:5,lv:2,heal:0,uname:"弾性限界"},
+ {id:"benze",name:"芳香 ベンゼ",hair:"#22d3ee",fam:"aroma",label:"芳香族",dmg:5,lv:0,heal:0,uname:"（固有なし）"},
+ {id:"pharma",name:"薬師 ファルマ",hair:"#4ade80",fam:"medic",label:"医薬品",dmg:5,lv:0,heal:5,uname:"治療効果"},
+ {id:"amino",name:"亜美野 アミ",hair:"#34d399",fam:"amino",label:"アミノ酸",dmg:5,lv:1,heal:0,uname:"たんぱく質合成",note:"支援に使うとクラス+1"}
+];
+const chrOf=id=>RESEARCHERS.find(r=>r.id===id)||null;
+
+const CHR_KEY="organiclab51-chr";
+let myChar=null;
+try{ const v=localStorage.getItem(CHR_KEY); if(v&&chrOf(v)) myChar=v; }catch(e){}
+function chrBuff(id,card){
+  const r=chrOf(id), z={dmg:0,lv:0,heal:0,name:""};
+  if(!r||!card) return z;
+  const hit=r.card?card.id===r.card:fxThemeOf(card)===r.fam;
+  return hit?{dmg:r.dmg,lv:r.lv,heal:r.heal,name:r.name,hair:r.hair}:z;
+}
+function chrBuffText(b){ return b.name?`${b.name}の固有バフ：ダメージ+${b.dmg}${b.lv?`・有効Lv+${b.lv}`:""}${b.heal?`・HP+${b.heal}回復`:""}`:""; }
+function playChrFx(b){
+  if(!b||!b.name) return;
+  let box=$("fxTheme");
+  if(!box){ box=document.createElement("div"); box.id="fxTheme"; box.setAttribute("aria-hidden","true"); document.body.appendChild(box); }
+  const col=b.hair==="#f1f5f9"?"#e2e8f0":b.hair, made=[], R=(x,y)=>x+Math.random()*(y-x);
+  const add=(cls,style,html)=>{ const e=document.createElement("div"); e.className=cls; e.style.cssText=`--cf:${col};`+(style||""); if(html!=null) e.innerHTML=html; box.appendChild(e); made.push(e); return e; };
+  add("cf-aura"); add("cf-ring"); add("cf-ring","animation-delay:.18s");
+  for(let i=0;i<14;i++) add("cf-star",`left:${R(10,90)}vw;top:${R(45,85)}vh;--dx:${R(-40,40)}px;--dy:${-R(120,300)}px;animation-delay:${R(0,.5)}s`,"✦");
+  const parts=[`ダメージ <b>+${b.dmg}</b>`]; if(b.lv) parts.push(`有効Lv <b>+${b.lv}</b>`); if(b.heal) parts.push(`HP <b>+${b.heal}</b>`);
+  add("cf-badge","",`🥼 ${b.name} ／ ${parts.join(" ・ ")}`);
+  setTimeout(()=>made.forEach(e=>e.remove()),2100);
+}
+function chrDmgText(id,card){ const b=chrBuff(id,card); return `${getDamageByLevel(card.lv)}${b.dmg?`+${b.dmg}`:""} DMG`; }
+function applyHeal(amount){ if(amount>0&&game.playerHP>0){ const h=Math.min(100,game.playerHP+amount)-game.playerHP; if(h>0){ game.playerHP+=h; showFx("damage",`HP +${h}`); addLog(`研究員の固有バフでHPが ${h} 回復した。`,"sys"); } } }
+function setChar(id){
+  myChar=(myChar===id)?null:id;
+  try{ if(myChar) localStorage.setItem(CHR_KEY,myChar); else localStorage.removeItem(CHR_KEY); }catch(e){}
+  renderChars();
+}
+function renderChars(){
+  const g=$("rsGrid"); if(!g) return;
+  g.innerHTML="";
+  RESEARCHERS.forEach(r=>{
+    const b=document.createElement("button");
+    b.className=myChar===r.id?"on":"";
+    b.innerHTML=`<b>${r.name}</b><small>${r.label} +${r.dmg}</small>`;
+    b.onclick=()=>setChar(r.id);
+    g.appendChild(b);
+  });
+  const r=chrOf(myChar);
+  $("rsInfo").innerHTML=r?`<b>${r.name}</b>（${r.label}の攻撃に +${r.dmg}）<br>${!r.lv&&!r.heal?"固有バフ：なし":`固有バフ「${r.uname}」：`}${r.lv?`盾判定の有効Lv+${r.lv}`:""}${r.lv&&r.heal?"、":""}${r.heal?`攻撃のたびHP+${r.heal}回復`:""}${r.note?(r.lv||r.heal?"、":"")+r.note:""}`:"研究員を選ぶと、得意な化合物の攻撃が強くなります。もう一度押すと外せます。";
+}
 let researchMode=false;
 function startGame(level,research=false){ difficulty=level; researchMode=research; initGame(); $("home").style.display="none"; window.scrollTo(0,0); }
 let game=null, uidCounter=1, currentRecipeFilter="ALL";
@@ -941,7 +1066,7 @@ function createMainCard(o, synthesized=false){
 }
 function createSubCard(o){ return {uid:nextUid(),category:"sub",id:o.id,name:o.name,formula:o.formula,emoji:o.emoji}; }
 // ドロー不可（合成しても手札には引けない）：完全燃焼・糖類（グリコールアルデヒドは除く）・糖の誘導体
-const NO_DRAW=new Set(["combustion","sorbitol","gluconicacid","nitrocellulose","acetylcellulose","alpha_glucose","beta_glucose","fructose","galactose","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"]);
+const NO_DRAW=new Set(["combustion","sorbitol","sorbose","ketogulonicacid","ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","ionone","gluconicacid","nitrocellulose","acetylcellulose","alpha_glucose","beta_glucose","fructose","galactose","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"]);
 const MAIN_POOL=["benzene","ethylene","propene","acetylene","methanol","methane","ethane","propane"];
 const isBaseDraw = c => MAIN_POOL.includes(c.id);
 function drawOneMain(unlocked=[],exclude=[]){
@@ -995,7 +1120,8 @@ function getPolymerEffectText(rank,counterDmg){ return `無効:${rank===1?"Lv.1"
 
 function initGame(){
   game={research:researchMode,playerHP:100,cpuHP:researchMode?1e6:100,turn:1,over:false,mode:"normal",usedExchange:false,usedAttack:false,usedSynth:false,unlocked:[],playerField:[],mainHand:[],subHand:[],selectedFieldUids:[],selectedExchangeUids:[],cpuField:[],cpuHand:[],myReagents:[...myReagents]};
-  game.seenCpu=game.cpuHP;
+  game.seenCpu=game.cpuHP; game.chr=myChar;
+  { const r=chrOf(myChar); $("chrLine").textContent=r?`🥼 ${r.name}`:""; }
   $("gameOverBox").style.display="none";
   $("logBox").innerHTML="";
   notifyAttack("",null);
@@ -1122,14 +1248,14 @@ function playNextFx(){
 const FX_THEME_IDS={
   nitro:["tnt","picricacid","pnitrophenol","nitrobenzene","nitroglycerin","nitrocellulose"],
   dye:["sudan1","orange2","methylorange","methylred","parahydroxyazobenzene"],
-  sugar:["glycolaldehyde","alpha_glucose","beta_glucose","fructose","galactose","gluconicacid","sorbitol","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"],
-  fiber:["nylon66","nylon6","vinylon","aramid","pet","pan","acetylcellulose","polyvinylalcohol","hmda","adipicacid","hexanediimine","hexanedial","caprolactam","terephthalicacid","acrylonitrile"],
+  sugar:["sorbose","ketogulonicacid","glycolaldehyde","alpha_glucose","beta_glucose","fructose","galactose","gluconicacid","sorbitol","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"],
+  fiber:["nylon3","silk","nylon66","nylon6","vinylon","aramid","pet","pan","acetylcellulose","polyvinylalcohol","hmda","adipicacid","hexanediimine","hexanedial","caprolactam","terephthalicacid","acrylonitrile"],
   rubber:["butadiene","isoprene","chloroprene","polyisoprene","polybutadiene","sbr","nbr","neoprene"],
   flame:["combustion","methane","ethane","propane","methanol","ethanol","diethylether"],
   acid:["formicacid","aceticacid","benzoicacid","salicylicacid","lacticacid","acrylicacid","phthalicacid","sulfanilicacid","benzenesulfonicacid","anthranilicacid","maleicanhydride","phthalicanhydride","aceticanhydride"],
   resin:["alkyd","pmma","polycarbonate","phenolresin","urearesin","abs","pvc","polystyrene","polyethylene","polypropylene","polyvinylacetate","pla","crosslinkedps","pssa","cation_resin","anion_resin","chloromethylps","sap","polyacrylicacid"],
-  medic:["acetylsalicylicacid","acetaminophen","sulfanilamide","methylsalicylate","paminophenol"],
-  aroma:["benzene","toluene","styrene","cumene","phenol","aniline","naphthalene","naphthol","pxylene","oxylene","divinylbenzene","benzaldehyde","bisphenola","dimethylaniline"]
+  medic:["ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","acetylsalicylicacid","acetaminophen","sulfanilamide","methylsalicylate","paminophenol"],
+  aroma:["cinnamicacid","methylnaphthalene","benzene","toluene","styrene","cumene","phenol","aniline","naphthalene","naphthol","pxylene","oxylene","divinylbenzene","benzaldehyde","bisphenola","dimethylaniline"]
 };
 const DYE_COLORS={methylorange:"#ff8a1f",methylred:"#e11d48",sudan1:"#e0301e",orange2:"#ff6a00",parahydroxyazobenzene:"#f5c518"};
 function fxThemeOf(c){
@@ -1187,10 +1313,11 @@ function showFx(type,text){ if(heavyAttack&&(type==="damage"||type==="counter"))
 function clearFx(){ clearTimeout(fxTimer); fxQueue=[]; playNextFx(); }
 function notifyAttack(who,a){
   const n=$("attackNotice");
-  n.textContent=a?`⚔️ [Turn ${game.turn}] ${who}の攻撃：${a.name} (${a.formula}) Lv.${a.lv}${a.supName?` ＋${a.supName}の支援（有効Lv.${a.effLv}）`:""}`:"";
+  n.textContent=a?`⚔️ [Turn ${game.turn}] ${who}の攻撃：${a.name} (${a.formula}) Lv.${a.lv}${a.supName?` ＋${a.supName}の支援（有効Lv.${a.effLv}）`:""}${a.chrTag?` ／ ${a.chrTag}`:""}`:"";
   n.style.display=a?"block":"none";
   heavyAttack=!!a&&a.lv>=5;
   if(a) playThemeFx(fxThemeOf(a),a);
+  if(a&&a.chrBuf&&a.chrBuf.name) setTimeout(()=>playChrFx(a.chrBuf),180);
   if(a) showFx(heavyAttack?"attack heavy":"attack",heavyAttack?`💥 ${who}の大技！ ${a.name}（Lv.${a.lv}）`:`⚔️ ${who}の攻撃！ ${a.name}`);
 }
 function resolveAttackWithPolymerDefense(attacker,defenderField,attackerOwner,attackerField=[]){
@@ -1288,11 +1415,11 @@ function executeSynthesize(){
   recordSynth(outs);
   addLog(`反応成功：${recipe.label} → ${names.join(" ＋ ")} を合成！`,"synth");
   if(recipe.heal&&game.research){
-    addLog(`${recipe.heal}が生成してすぐに吸収・消失した。`,"synth");
+    addLog(recipe.keep?`${recipe.heal}を合成した。`:`${recipe.heal}が生成してすぐに吸収・消失した。`,"synth");
   } else if(recipe.heal){
     const gain=Math.min(HEAL,100-game.playerHP);
     game.playerHP+=gain;
-    addLog(`${recipe.heal}が生成してすぐに吸収・消失：HP +${gain}`,"synth");
+    addLog(recipe.keep?`${recipe.heal}を合成！活力が湧いた：HP +${gain}`:`${recipe.heal}が生成してすぐに吸収・消失：HP +${gain}`,"synth");
     showFx("counter",`✨ ${recipe.heal}！ HP +${gain}`);
   }
   renderAll();
@@ -1300,10 +1427,14 @@ function executeSynthesize(){
 function getAttackPlan(sel){
   if(game.over||game.mode!=="normal"||game.usedAttack) return null;
   const ok=c=>c.category==="main"&&(c.kind==="molecule"||c.kind==="amino")&&!c.acted;
-  if(sel.length===1) return (ok(sel[0])&&sel[0].kind==="molecule")?{attacker:sel[0],support:null,bonus:0}:null;
+  if(sel.length===1) return ok(sel[0])?{attacker:sel[0],support:null,bonus:0}:null;
   if(sel.length===2&&sel.every(ok)){
     const sup=sel.filter(c=>c.kind==="amino"), att=sel.filter(c=>c.kind==="molecule");
-    if(sup.length===1&&att.length===1) return {attacker:att[0],support:sup[0],bonus:sup[0].cls||0};
+    if(sup.length===1&&att.length===1) return {attacker:att[0],support:sup[0],bonus:(sup[0].cls||0)+(game.chr==="amino"?1:0)};
+    if(sup.length===2){ // アミノ酸2枚：Lvの高い方が攻撃、低い方が支援（同Lvなら先に選んだ方が攻撃）
+      const [hi,lo]=sup[1].lv>sup[0].lv?[sup[1],sup[0]]:[sup[0],sup[1]];
+      return {attacker:hi,support:lo,bonus:(lo.cls||0)+(game.chr==="amino"?1:0)};
+    }
   }
   return null;
 }
@@ -1311,7 +1442,8 @@ function executeAttack(){
   const plan=getAttackPlan(getSelectedFieldCards());
   if(!plan) return;
   const a=plan.attacker, sup=plan.support;
-  a.effLv=a.lv+plan.bonus;
+  const cbf=chrBuff(game.chr,a);
+  a.effLv=a.lv+plan.bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf;
   if(sup) a.supName=sup.name;
   game.usedAttack=true;
   notifyAttack("あなた",a);
@@ -1320,12 +1452,13 @@ function executeAttack(){
   const blocked=resolveAttackWithPolymerDefense(a,game.cpuField,"PLAYER",game.playerField).blocked;
   game.cpuField=removePolymers(game.cpuField,"CPU");
   if(!blocked){
-    const dmg=getDamageByLevel(a.lv);
+    const dmg=getDamageByLevel(a.lv)+cbf.dmg;
     game.cpuHP=Math.max(0,game.cpuHP-dmg);
     showFx("damage",`CPUに -${dmg}`);
-    addLog(`攻撃：${a.name} (Lv.${a.lv}) でCPUに ${dmg} ダメージ！`,"dmg");
+    addLog(`攻撃：${a.name} (Lv.${a.lv}) でCPUに ${dmg} ダメージ！${cbf.dmg?`（バフ+${cbf.dmg}込み）`:""}`,"dmg");
     checkVictoryState();
   }
+  if(!game.over) applyHeal(cbf.heal);
   renderAll();
 }
 function toggleRetreatMode(){
@@ -1609,17 +1742,105 @@ function checkVictoryState(){
   }
 }
 
+
+/* ===== 骨格構造式（長押し表示用） ===== */
+function molSvg(fn){
+  const A={},B=[]; const D=Math.PI/180;
+  const api={
+    a:(k,x,y,t)=>{A[k]={x,y,t};},
+    p:(k,f,deg,t,len)=>{const q=A[f],L=len||30;A[k]={x:q.x+L*Math.cos(deg*D),y:q.y-L*Math.sin(deg*D),t};},
+    b:(x,y,o)=>{B.push([x,y,o||1]);},
+    ring:(pre,cx,cy,dbl)=>{
+      const v=[[0,-30],[26,-15],[26,15],[0,30],[-26,15],[-26,-15]], d=dbl||[2,1,2,1,2,1];
+      v.forEach((q,i)=>{A[pre+(i+1)]={x:cx+q[0],y:cy+q[1]};});
+      for(let i=0;i<6;i++) B.push([pre+(i+1),pre+(((i+1)%6)+1),d[i]]);
+    },
+    pent:(pre,cx,cy)=>{
+      [90,18,-54,-126,162].forEach((g,i)=>{A[pre+i]={x:cx+30*Math.cos(g*D),y:cy-30*Math.sin(g*D)};});
+      for(let i=0;i<5;i++) B.push([pre+i,pre+((i+1)%5),1]);
+    }
+  };
+  fn(api);
+  const ks=Object.keys(A); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  ks.forEach(k=>{const q=A[k]; x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);});
+  const pad=26; x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  let out=`<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="構造式" font-family="Menlo,Consolas,monospace">`;
+  B.forEach(([u,w,o])=>{
+    const p=A[u],q=A[w]; let dx=q.x-p.x,dy=q.y-p.y; const len=Math.hypot(dx,dy)||1; dx/=len; dy/=len;
+    const tr=t=>t?(t.length>1?14:10):0; const t1=tr(p.t),t2=tr(q.t);
+    const sx=p.x+dx*t1,sy=p.y+dy*t1,ex=q.x-dx*t2,ey=q.y-dy*t2, nx=-dy,ny=dx;
+    const offs=o===2?[-2.6,2.6]:[0];
+    offs.forEach(f=>{out+=`<line x1="${(sx+nx*f).toFixed(1)}" y1="${(sy+ny*f).toFixed(1)}" x2="${(ex+nx*f).toFixed(1)}" y2="${(ey+ny*f).toFixed(1)}" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>`;});
+  });
+  ks.forEach(k=>{const q=A[k]; if(!q.t) return; const col=/^O|^HO/.test(q.t)?"#ff7b7b":/^N|^H₂N/.test(q.t)?"#7aa8ff":"#f8fafc";
+    out+=`<text x="${q.x.toFixed(1)}" y="${(q.y+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${q.t}</text>`;});
+  return out+"</svg>";
+}
+const MOLS={
+ niacin:m=>{m.ring("r",0,0);m.a("N",0,30,"N");m.p("c","r2",30,null);m.p("o1","c",90,"O");m.p("o2","c",-30,"OH");m.b("r2","c");m.b("c","o1",2);m.b("c","o2");},
+ nicotinamide:m=>{m.ring("r",0,0);m.a("N",0,30,"N");m.p("c","r2",30,null);m.p("o1","c",90,"O");m.p("o2","c",-30,"NH₂");m.b("r2","c");m.b("c","o1",2);m.b("c","o2");},
+ picoline:m=>{m.ring("r",0,0);m.a("N",0,30,"N");m.p("me","r2",30,"CH₃");m.b("r2","me");},
+ hydroxypicoline:m=>{m.ring("r",0,0);m.a("N",0,30,"N");m.p("me","r3",-30,"CH₃");m.p("oh","r2",30,"OH");m.b("r3","me");m.b("r2","oh");},
+ pyridoxine:m=>{m.ring("r",0,0);m.a("N",0,30,"N");m.p("me","r3",-30,"CH₃");m.p("oh","r2",30,"OH");m.p("c4","r1",90,null);m.p("o4","c4",30,"OH");m.p("c5","r6",150,null);m.p("o5","c5",90,"OH");m.b("r3","me");m.b("r2","oh");m.b("r1","c4");m.b("c4","o4");m.b("r6","c5");m.b("c5","o5");},
+ ascorbicacid:m=>{m.pent("p",0,0);m.a("O1",28.5,-9.3,"O");m.p("o",'p2',-54,"O");m.p("oh2",'p3',-126,"OH");m.p("oh3",'p4',162,"OH");m.p("c5",'p0',90,null);m.p("oh5","c5",150,"OH");m.p("c6","c5",30,null);m.p("oh6","c6",90,"OH");
+   m.b("p0","O1");m.b("O1","p2");m.b("p2","p3");m.b("p3","p4",2);m.b("p4","p0");m.b("p2","o",2);m.b("p3","oh2");m.b("p4","oh3");m.b("p0","c5");m.b("c5","oh5");m.b("c5","c6");m.b("c6","oh6");},
+ menadione:m=>{m.ring("L",0,0,[1,1,2,1,2,2]);m.a("w1",52,-30);m.a("w2",78,-15);m.a("w3",78,15);m.a("w4",52,30);m.p("o1","w1",90,"O");m.p("o4","w4",-90,"O");m.p("me","w2",30,"CH₃");
+   m.b("L2","w1");m.b("w1","w2");m.b("w2","w3",2);m.b("w3","w4");m.b("w4","L3");m.b("w1","o1",2);m.b("w4","o4",2);m.b("w2","me");},
+ cinnamicacid:m=>{m.ring("r",0,0);m.p("c1","r2",30,null);m.p("c2","c1",-30,null);m.p("c3","c2",30,null);m.p("o1","c3",90,"O");m.p("o2","c3",-30,"OH");m.b("r2","c1");m.b("c1","c2",2);m.b("c2","c3");m.b("c3","o1",2);m.b("c3","o2");},
+ phenylalanine:m=>{m.ring("r",0,0);m.p("c1","r2",30,null);m.p("c2","c1",-30,null);m.p("n","c2",-90,"NH₂");m.p("c3","c2",30,null);m.p("o1","c3",90,"O");m.p("o2","c3",-30,"OH");m.b("r2","c1");m.b("c1","c2");m.b("c2","n");m.b("c2","c3");m.b("c3","o1",2);m.b("c3","o2");},
+ isobutyraldehyde:m=>{m.a("c",0,0);m.p("m1","c",150,null);m.p("m2","c",30,null);m.p("ch","c",-90,null);m.p("o","ch",-30,"O");m.b("c","m1");m.b("c","m2");m.b("c","ch");m.b("ch","o",2);},
+ pantolactone:m=>{m.pent("p",0,0);m.a("O1",0,-30,"O");m.p("o","p1",18,"O");m.p("oh","p2",-54,"OH");m.p("me1","p3",-110,null);m.p("me2","p3",-160,null);
+   m.b("p0","p1");m.b("p1","p2");m.b("p2","p3");m.b("p3","p4");m.b("p4","p0");m.b("p1","o",2);m.b("p2","oh");m.b("p3","me1");m.b("p3","me2");},
+ pantothenicacid:m=>{m.a("a0",0,15,"HO");m.a("a1",26,0);m.a("a2",52,15);m.a("a3",78,0);m.a("a4",104,15);m.a("a5",130,0,"NH");m.a("a6",156,15);m.a("a7",182,0);m.a("a8",208,15);
+   m.p("me1","a2",90,null);m.p("me2","a2",-90,null);m.p("oh","a3",90,"OH");m.p("o4","a4",-90,"O");m.p("o8","a8",-90,"O");m.p("oh8","a8",0,"OH");
+   ["a0-a1","a1-a2","a2-a3","a3-a4","a4-a5","a5-a6","a6-a7","a7-a8"].forEach(t=>{const [x,y]=t.split("-");m.b(x,y);});
+   m.b("a2","me1");m.b("a2","me2");m.b("a3","oh");m.b("a4","o4",2);m.b("a8","o8",2);m.b("a8","oh8");},
+ citral:m=>{m.a("c1",0,0);m.a("c2",26,15);m.a("c3",52,0);m.a("c4",78,15);m.a("c5",104,0);m.a("c6",130,15);m.a("c7",156,0);m.a("c8",182,15);
+   m.p("me2","c2",-90,null);m.p("me6","c6",-90,null);m.p("o","c8",-90,"O");
+   m.b("c1","c2");m.b("c2","c3",2);m.b("c3","c4");m.b("c4","c5");m.b("c5","c6");m.b("c6","c7",2);m.b("c7","c8");m.b("c2","me2");m.b("c6","me6");m.b("c8","o",2);},
+ ionone:m=>{m.ring("r",0,0,[2,1,1,1,1,1]);m.p("me","r1",90,null);m.p("g1","r3",-30,null);m.p("g2","r3",-90,null);
+   m.p("s1","r2",30,null);m.p("s2","s1",-30,null);m.p("s3","s2",30,null);m.p("o","s3",90,"O");m.p("ch","s3",-30,null);
+   m.b("r1","me");m.b("r3","g1");m.b("r3","g2");m.b("r2","s1");m.b("s1","s2",2);m.b("s2","s3");m.b("s3","o",2);m.b("s3","ch");},
+ retinol:m=>{m.ring("r",0,0,[2,1,1,1,1,1]);m.p("me","r1",90,null);m.p("g1","r3",-30,null);m.p("g2","r3",-90,null);
+   m.a("c7",52,-30);m.a("c8",78,-15);m.a("c9",104,-30);m.a("c10",130,-15);m.a("c11",156,-30);m.a("c12",182,-15);m.a("c13",208,-30);m.a("c14",234,-15);m.a("c15",260,-30);m.a("oh",286,-15,"OH");
+   m.p("m9","c9",90,null);m.p("m13","c13",90,null);
+   m.b("r1","me");m.b("r3","g1");m.b("r3","g2");m.b("r2","c7");m.b("c7","c8",2);m.b("c8","c9");m.b("c9","c10",2);m.b("c10","c11");m.b("c11","c12",2);m.b("c12","c13");m.b("c13","c14",2);m.b("c14","c15");m.b("c15","oh");m.b("c9","m9");m.b("c13","m13");}
+};
+const NOTES={
+ niacin:"【ビタミンB₃（ニコチン酸）】体内でNAD⁺・NADP⁺という補酵素の材料になり、糖・脂質・アミノ酸の代謝の酸化還元反応を支えます。不足すると皮膚炎・下痢・精神症状が出るペラグラになります。工業的には3-メチルピリジン（3-ピコリン）などの酸化で作ります。",
+ nicotinamide:"【ビタミンB₃（ニコチンアミド）】ニコチン酸のカルボキシ基がアミドになった形で、同じくNAD⁺の材料になります。サプリや化粧品に使われます。工業的には3-シアノピリジンの加水分解などで作ります。",
+ picoline:"【3-ピコリン】ピリジン環にメチル基が付いた化合物。酸化するとニコチン酸になり、ビタミンB₃の原料として工業的に重要です。アセトアルデヒド・ホルムアルデヒド・アンモニアの縮合（チチバビン合成）でピリジン類が得られます。",
+ hydroxypicoline:"【3-ヒドロキシ-2-メチルピリジン】ビタミンB₆の骨格そのものに近い化合物。ここにヒドロキシメチル基を2つ付けるとピリドキシンになります（ゲーム用の簡略ルート）。",
+ pyridoxine:"【ビタミンB₆（ピリドキシン）】体内でピリドキサールリン酸（PLP）に変わり、アミノ酸のアミノ基転移・脱炭酸などを助けます。不足すると皮膚炎・貧血・神経症状が出ます。実際の工業合成はオキサゾールとのディールス・アルダー反応を使う方法が主流で、ゲームでは短縮しています。",
+ ascorbicacid:"【ビタミンC（アスコルビン酸）】抗酸化作用があり、コラーゲンの合成（プロリンやリシンの水酸化）に必須です。ヒトは体内で作れないため食事から摂ります。不足すると壊血病になります。工業的にはライヒシュタイン法（グルコース→ソルビトール→ソルボース→2-ケト-L-グロン酸→ビタミンC）で作ります。",
+ menadione:"【ビタミンK₃（メナジオン）】ビタミンKは血液凝固因子を活性化する酵素の補酵素です。天然型はK₁（植物）とK₂（細菌）で、K₃は合成品です。ナフタレン系化合物を酸化して作ります。ヒト用サプリには毒性の懸念から使われず、主に家畜の飼料に使われます。",
+ cinnamicacid:"【ケイ皮酸】シナモン（ケイ皮）の香りのもとの近縁物質で、ベンゼン環とアクリル酸がつながった形です。ベンズアルデヒドと無水酢酸を塩基の存在下で加熱するパーキン反応で作ります。香料・医薬の原料になり、植物ではフェニルアラニンから作られます。",
+ phenylalanine:"【フェニルアラニン】必須アミノ酸のひとつで、人工甘味料アスパルテーム（アスパラギン酸との結合体）の原料です。フェニルケトン尿症の人は摂取制限が必要です。工業的にはケイ皮酸にアンモニアを付加する方法（酵素PALの逆反応）などで作られます。",
+ nylon3:"【ナイロン3】β-アラニンが連なったポリアミドで、ナイロン6と同じアミド結合の繊維です。吸湿性が高く、絹に似た風合いですが、融点が低く実用化は限られました。",
+ polyasparticacid:"【ポリアスパラギン酸】アスパラギン酸が縮合した水溶性ポリマー。生分解性があり、洗剤のビルダー、水処理のスケール防止剤、高吸水性素材に使われます。",
+ silk:"【絹（フィブロイン）】カイコの繭の主成分。グリシンとアラニンが交互に並ぶ配列（セリンも少し）が多く、β-シート構造を作って強い繊維になります。ゲームではGly-Alaの重合に簡略化しています。",
+ polyvinylcinnamate:"【ポリケイ皮酸ビニル】PVAにケイ皮酸をエステル結合させた樹脂。側鎖のC=Cが紫外線で二量化（[2+2]環化）して架橋し、溶剤に溶けなくなります。最初期の感光性樹脂（フォトレジスト）として、半導体や印刷版に使われました。",
+ isobutyraldehyde:"【イソブチルアルデヒド】工業的にはプロペンのヒドロホルミル化（CO・H₂を付加）で、n-ブチルアルデヒドと同時にできます。パントテン酸やネオペンチルグリコールの原料です。ゲームでは一酸化炭素の代わりにホルムアルデヒドを使う簡略にしています。",
+ pantolactone:"【パントラクトン】イソブチルアルデヒド＋ホルムアルデヒドのアルドール付加、HCNによるシアノヒドリン化、加水分解・ラクトン化で作ります。天然型のD体だけを光学分割して使います（ゲームでは一本化・立体は省略）。",
+ pantothenicacid:"【ビタミンB₅（パントテン酸）】補酵素A（CoA）の成分で、脂肪酸の分解・合成や糖代謝（アセチルCoA）に欠かせません。名前はギリシャ語の「どこにでもある」に由来します。工業的にはD-パントラクトンとβ-アラニン（またはそのナトリウム塩）の縮合で作ります。",
+ citral:"【シトラール】レモングラスなどの精油に含まれる、レモンの香りの成分（ゲラニアール＋ネラールの混合）。ビタミンAやイオノン類の原料になります。実際の工業合成は別経路で、ゲームではイソプレン2分子から簡略に作ります。",
+ ionone:"【β-イオノン】スミレの花の香り成分で、香料に使われます。ビタミンA合成ではC₁₃の中間体として重要です。シトラールとアセトンのアルドール縮合（プソイドイオノン）の後、酸で環化して作ります。ゲームでは2段階を一本化しています。",
+ retinol:"【ビタミンA（レチノール）】目の光センサー（ロドプシンのレチナール）の材料で、皮膚や粘膜の維持にも必要です。不足すると夜盲症になります。工業的にはβ-イオノンからC₁₄アルデヒドを作り、C₆の部分を結合させて合成します（ゲームでは大幅に短縮）。"
+};
 function showStructure(card){
   const key=card.mode||card.id;
   const base=(COMPOUNDS.find(c=>c.id===card.id)||REAGENTS.find(r=>r.id===card.id)||NAOH_MODES.find(r=>r.id===key)||{});
   const info=card.category==="main"
     ? (base.kind==="polymer"?`RANK ${base.rank} ／ 反撃 ${base.counterDmg}DMG（高分子）`
-      :base.kind==="amino"?`アミノ酸 Lv.${base.lv} ／ CLASS ${base.cls}（化合物と一緒に攻撃に出すと、ダメージはそのままで有効Lvが+${base.cls}。単独では攻撃不可）`
+      :base.kind==="amino"?`アミノ酸 Lv.${base.lv} ／ CLASS ${base.cls}（化合物と一緒に攻撃に出すと、ダメージはそのままで有効Lvが+${base.cls}。単独でも Lv.${base.lv} の攻撃ができる）`
       :`Lv.${base.lv} ／ ${getDamageByLevel(base.lv)}DMG${isPiercing(base)?" ／ 防御貫通":""}`)
     : "試薬・サブカード";
   $("structTitle").textContent=`${card.emoji} ${card.name}`;
   $("structFormula").textContent=card.formula;
+  const drawer=MOLS[key]; $("structSvg").innerHTML=drawer?molSvg(drawer):"";
+  $("structBody").style.display=drawer?"none":"";
   $("structBody").textContent=(STRUCT[key]||"（構造式のデータなし）").replace(/\\n/g,"\n");
+  const nt=NOTES[key]; $("structNote").style.display=nt?"block":"none"; $("structNote").textContent=nt||"";
   $("structInfo").textContent=info;
   $("structModal").classList.add("open");
 }
@@ -1742,12 +1963,12 @@ function updateControlsUI(){
       :`${c.name} [Lv.${c.lv} / ${getDamageByLevel(c.lv)}DMG]`).concat(matched.heal?[`${matched.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
     preview.textContent=game.usedSynth?"このターンの合成は使用済みです":`✨ 反応成立：${matched.label} → ${out}`;
   } else if(plan&&plan.support){
-    preview.textContent=`⚔️ 攻撃可能：${plan.attacker.name} (${getDamageByLevel(plan.attacker.lv)} DMG) ＋ ${plan.support.name} の支援 → 有効Lv.${plan.attacker.lv+plan.bonus}`;
+    preview.textContent=`⚔️ 攻撃可能：${plan.attacker.name} (${chrDmgText(game.chr,plan.attacker)}) ＋ ${plan.support.name} の支援 → 有効Lv.${plan.attacker.lv+plan.bonus+chrBuff(game.chr,plan.attacker).lv}`;
   } else if(sel.length===1&&sel[0].category==="main"){
     const c=sel[0];
-    if(c.kind==="amino") preview.textContent=`🧬 アミノ酸 CLASS ${c.cls}：攻撃する化合物と一緒に選ぶと有効Lv+${c.cls}（単独では攻撃できません）`;
+    if(c.kind==="amino") preview.textContent=`🧬 アミノ酸 CLASS ${c.cls}：化合物と一緒に選ぶと有効Lv+${c.cls}。単独でも攻撃できます（${chrDmgText(game.chr,c)}）`;
     else if(c.kind==="polymer") preview.textContent=`🛡️ 防御シールド待機中：${c.name} (${getPolymerEffectText(c.rank,c.counterDmg)})`;
-    else if(!c.acted&&!game.usedAttack) preview.textContent=`⚔️ 攻撃可能：${c.name} (${getDamageByLevel(c.lv)} DMG)`;
+    else if(!c.acted&&!game.usedAttack) preview.textContent=`⚔️ 攻撃可能：${c.name} (${chrDmgText(game.chr,c)})${chrBuff(game.chr,c).name?" ※研究員バフ適用":""}`;
     else preview.textContent="このターンの攻撃は使用済みです";
   } else {
     preview.textContent=sel.length>0?`場を選択中 (${sel.length}枚): ${sel.map(c=>c.name).join(" ＋ ")}`:"";
@@ -1766,6 +1987,7 @@ function updateControlsUI(){
 renderRecipeTable();
 renderMyReagents();
 initGame();
+renderChars();
 restoreLast();
 </script>
 <script>
@@ -1886,18 +2108,19 @@ function onMessage(m){
     game.cpuHP=hpValue(m.hp);
     renderAll();
   } else if(m.t==="attack"&&!game.over&&!net.myTurn){
-    const o=COMPOUNDS.find(c=>c.id===m.id&&c.kind==="molecule");
+    const o=COMPOUNDS.find(c=>c.id===m.id&&(c.kind==="molecule"||c.kind==="amino"));
     if(!o) return;
     const a=createMainCard(o);
     const bonus=Math.max(0,Math.min(5,m.bonus|0));
-    a.effLv=a.lv+bonus; if(bonus) a.supName=String(m.sup||"アミノ酸").slice(0,20);
+    const cbf=chrBuff(String(m.chr||""),a);
+    a.effLv=a.lv+bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf; if(bonus) a.supName=String(m.sup||"アミノ酸").slice(0,20);
     notifyAttack("相手",a);
     const theirPolys=(Array.isArray(m.polys)?m.polys:[]).slice(0,MAX_FIELD).map(id=>COMPOUNDS.find(c=>c.id===id&&c.kind==="polymer")).filter(Boolean).map(o=>createMainCard(o));
     const res=resolveAttackWithPolymerDefense(a,game.playerField,"CPU",theirPolys), blocked=res.blocked;
     game.playerField=removePolymers(game.playerField,"あなた");
     game.selectedFieldUids=game.selectedFieldUids.filter(u=>game.playerField.some(c=>c.uid===u));
     if(!blocked){
-      const dmg=getDamageByLevel(a.lv);
+      const dmg=getDamageByLevel(a.lv)+cbf.dmg;
       game.playerHP=Math.max(0,game.playerHP-dmg);
       showFx("damage",`あなたに -${dmg}`);
       addLog(`相手の ${a.name} (Lv.${a.lv}) が攻撃！ ${dmg} ダメージ！`,"dmg");
@@ -1909,6 +2132,7 @@ function onMessage(m){
     net.pending=false;
     const before=game.playerHP;
     game.cpuHP=hpValue(m.defenderHP); game.playerHP=hpValue(m.attackerHP);
+    if(game.cpuHP>0) applyHeal(net.pendingHeal|0); net.pendingHeal=0;
     const cbCard=m.cbId?COMPOUNDS.find(c=>c.id===m.cbId&&c.kind==="polymer"):null;
     if(cbCard){
       const k=game.playerField.findIndex(c=>c.id===cbCard.id);
@@ -1941,13 +2165,15 @@ executeAttack=function(){
   const plan=getAttackPlan(getSelectedFieldCards());
   if(!plan) return;
   const a=plan.attacker, sup=plan.support;
-  a.effLv=a.lv+plan.bonus; if(sup) a.supName=sup.name;
+  const cbf=chrBuff(game.chr,a);
+  a.effLv=a.lv+plan.bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf; if(sup) a.supName=sup.name;
+  net.pendingHeal=cbf.heal;
   game.usedAttack=true; net.pending=true;
   game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
   game.selectedFieldUids=[];
   notifyAttack("あなた",a);
   renderAll();
-  send({t:"attack",id:a.id,bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id)});
+  send({t:"attack",id:a.id,chr:game.chr||"",bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id)});
 };
 endTurn=function(){
   if(!net.active) return solo.endTurn();
