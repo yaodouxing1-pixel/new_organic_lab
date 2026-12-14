@@ -189,6 +189,28 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
 #structSvg svg{width:100%;max-height:230px;display:block;margin:6px auto 0}
 #structNote{display:none;text-align:left;margin-top:12px;padding-top:10px;border-top:1px solid #2e5082;font-size:13px;line-height:1.75;color:#cbd5e1}
 #structNote b{color:#7dd3fc}
+
+/* ===== チュートリアル ===== */
+#tutPanel{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));justify-content:center;pointer-events:none}
+body.tut-on #tutPanel{display:flex}
+body.tut-on{padding-bottom:230px}
+body.tut-on #home{padding-bottom:240px}
+body.tut-on .modal-backdrop{padding-bottom:240px}
+#tutPanel .tp-box{pointer-events:auto;max-width:600px;width:100%;background:#0b1730;border:2px solid #ffd166;border-radius:12px;padding:10px 12px;box-shadow:0 -6px 26px rgba(0,0,0,.75);text-align:left;max-height:44vh;overflow-y:auto}
+#tutPanel .tp-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#tutPanel #tpStep{font-size:11px;font-weight:900;color:#0b1730;background:#ffd166;border-radius:6px;padding:2px 7px;white-space:nowrap}
+#tutPanel .tp-bar{flex:1;height:5px;border-radius:3px;background:#1f3357;overflow:hidden}
+#tutPanel .tp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f0ff,#ffd166);transition:width .3s}
+#tutPanel #tpTitle{font-weight:900;color:#ffd166;font-size:14px;margin-bottom:3px}
+#tutPanel #tpText{font-size:13px;line-height:1.7;color:#e2e8f0}
+#tutPanel #tpText b{color:#7dd3fc}
+#tutPanel #tpWarn{font-size:12px;color:#fca5a5;min-height:0;margin-top:2px}
+#tutPanel .tp-act{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+#tutPanel .tp-box.shake{animation:tutShake .35s}
+.tut-hl{outline:3px solid #ffd166!important;outline-offset:2px;box-shadow:0 0 0 5px rgba(255,209,102,.3),0 0 18px #ffd166!important;animation:tutPulse 1s ease-in-out infinite}
+@keyframes tutPulse{50%{box-shadow:0 0 0 8px rgba(255,209,102,.15),0 0 26px #ffd166}}
+@keyframes tutShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.tut-hl,#tutPanel .tp-box.shake{animation:none}}
 .lab-note{margin:0;font-size:12px;color:#8fb3c7}
 .id-row{display:flex;align-items:center;gap:12px;width:100%}
 .id-badge{width:50px;height:50px;border-radius:8px;border:2px solid #f5b301;background:linear-gradient(#1b2740,#0d1526);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
@@ -272,6 +294,10 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
     <h1>ORGANIC LAB</h1>
     <div class="lab-sub">ORGANIC SYNTHESIS CARD BATTLE</div>
   </div>
+  <section class="lab-panel"><span class="lab-tag">TUTORIAL</span>
+    <p class="lab-note" id="tutNote">はじめての方へ：画面の指示どおりに押すだけで、合成→攻撃→防御の流れを体験できます（約3分・記録には残りません）</p>
+    <button class="btn-amber" id="btnTutorial" onclick="startTutorial()">📘 チュートリアルを始める</button>
+  </section>
   <section class="lab-panel"><span class="lab-tag">RESEARCHER ID</span>
     <div class="id-row"><div class="id-badge">🥼</div>
       <div class="id-info"><b id="homeProf">ゲスト</b><small id="homeRate">ログインして記録を残そう</small></div>
@@ -287,7 +313,7 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
   <section class="lab-panel"><span class="lab-tag">EXPERIMENT</span>
     <p class="lab-note">対戦するCPUの強さを選んでください ／ カード長押しで構造式</p>
     <div class="cpu-grid">
-      <button class="btn-green" onclick="startGame('weak')">弱い</button>
+      <button class="btn-green" id="btnWeak" onclick="startGame('weak')">弱い</button>
       <button class="btn-cyan primary" onclick="startGame('normal')">普通</button>
       <button class="btn-red" onclick="startGame('strong')">強い</button>
       <button class="btn-drk" onclick="startGame('drk')">💀 Dr.K（最強）</button>
@@ -308,7 +334,7 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
   <div class="title-row">
     <div class="brand"><h1>ORGANIC LAB</h1><span class="ver">VER.5.1 // POLYMER COUNTER-SHIELD & HEAT SYNTHESIS</span></div>
     <div style="display:flex;gap:6px;">
-      <button class="btn-cyan btn-sm" onclick="toggleRecipeModal(true)">📖 反応レシピ一覧 (RECIPE BOOK)</button>
+      <button class="btn-cyan btn-sm" id="btnRecipeBook" onclick="toggleRecipeModal(true)">📖 反応レシピ一覧 (RECIPE BOOK)</button>
       <button class="btn-sm" onclick="showHome()">🏠 ホーム</button>
       <button class="btn-red btn-sm" onclick="initGame()">🔄 リセット</button>
       <button class="btn-amber btn-sm" onclick="openProfile()">📚 図鑑</button>
@@ -451,6 +477,11 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
 </div>
 </main>
 
+<div id="tutPanel" role="region" aria-label="チュートリアル"><div class="tp-box" id="tpBox">
+  <div class="tp-top"><span id="tpStep"></span><div class="tp-bar"><i id="tpBar"></i></div><button class="btn-sm btn-red" id="tpAbort" onclick="tutAbortBtn()">中断</button></div>
+  <div id="tpTitle"></div><div id="tpText"></div><div id="tpWarn" role="status"></div>
+  <div class="tp-act"><button class="btn-sm btn-amber" id="tpAuto" style="display:none" onclick="tutAuto()"></button><button class="btn-sm btn-cyan" id="tpNext" style="display:none" onclick="tutNext()">次へ ▶</button></div>
+</div></div>
 <script>
 const M = (id,name,formula,lv,emoji) => ({id,name,formula,kind:"molecule",lv,emoji});
 const P = (id,name,formula,rank,counterDmg,emoji) => ({id,name,formula,kind:"polymer",rank,counterDmg,emoji});
@@ -943,7 +974,7 @@ function refreshProfUI(){
   });
   $("codexGrid").innerHTML=html;
 }
-function openProfile(){ $("profModal").classList.add("open"); profMsg(""); refreshProfUI(); }
+function openProfile(){ if(!tutGate("profile")) return; $("profModal").classList.add("open"); profMsg(""); refreshProfUI(); }
 function closeProfile(){ $("profModal").classList.remove("open"); }
 function cleanName(){ return ($("pfName").value||"").trim().slice(0,12); }
 async function createProfile(){
@@ -991,7 +1022,7 @@ function restoreLast(){
   try{ const n=localStorage.getItem(LAST_KEY), p=n&&loadAllProfiles()[n]; if(p) profile=normProfile(p); }catch(e){}
   refreshProfUI();
 }
-function showHome(){ clearFx(); toggleRecipeModal(false); $("home").style.display="flex"; }
+function showHome(){ if(!tutGate("home")) return; clearFx(); toggleRecipeModal(false); $("home").style.display="flex"; }
 
 /* ===== 研究員（固有バフ） ===== */
 const RESEARCHERS=[
@@ -1032,8 +1063,9 @@ function playChrFx(b){
 function chrDmgText(id,card){ const b=chrBuff(id,card); return `${getDamageByLevel(card.lv)}${b.dmg?`+${b.dmg}`:""} DMG`; }
 function applyHeal(amount){ if(amount>0&&game.playerHP>0){ const h=Math.min(100,game.playerHP+amount)-game.playerHP; if(h>0){ game.playerHP+=h; showFx("damage",`HP +${h}`); addLog(`研究員の固有バフでHPが ${h} 回復した。`,"sys"); } } }
 function setChar(id){
-  myChar=(myChar===id)?null:id;
-  try{ if(myChar) localStorage.setItem(CHR_KEY,myChar); else localStorage.removeItem(CHR_KEY); }catch(e){}
+  if(!tutGate("chr",id)) return;
+  myChar=(myChar===id&&!tut.active)?null:id;
+  if(!tut.active) try{ if(myChar) localStorage.setItem(CHR_KEY,myChar); else localStorage.removeItem(CHR_KEY); }catch(e){}
   renderChars();
 }
 function renderChars(){
@@ -1043,14 +1075,19 @@ function renderChars(){
     const b=document.createElement("button");
     b.className=myChar===r.id?"on":"";
     b.innerHTML=`<b>${r.name}</b><small>${r.label} +${r.dmg}</small>`;
-    b.onclick=()=>setChar(r.id);
+    b.dataset.rsid=r.id; b.onclick=()=>setChar(r.id);
     g.appendChild(b);
   });
   const r=chrOf(myChar);
   $("rsInfo").innerHTML=r?`<b>${r.name}</b>（${r.label}の攻撃に +${r.dmg}）<br>${!r.lv&&!r.heal?"固有バフ：なし":`固有バフ「${r.uname}」：`}${r.lv?`盾判定の有効Lv+${r.lv}`:""}${r.lv&&r.heal?"、":""}${r.heal?`攻撃のたびHP+${r.heal}回復`:""}${r.note?(r.lv||r.heal?"、":"")+r.note:""}`:"研究員を選ぶと、得意な化合物の攻撃が強くなります。もう一度押すと外せます。";
 }
 let researchMode=false;
-function startGame(level,research=false){ difficulty=level; researchMode=research; initGame(); $("home").style.display="none"; window.scrollTo(0,0); }
+function startGame(level,research=false){
+  if(!tutGate("start",level)) return;
+  difficulty=level; researchMode=research; tut._starting=true; initGame(); tut._starting=false;
+  $("home").style.display="none"; window.scrollTo(0,0);
+  if(tut.active) tutOnStart();
+}
 let game=null, uidCounter=1, currentRecipeFilter="ALL";
 const $ = id => document.getElementById(id);
 const nextUid = () => "c_" + (uidCounter++);
@@ -1111,7 +1148,8 @@ function renderMyReagents(){
     b.type="button"; b.textContent=`${r.emoji} ${r.name}`;
     b.className=on?"on":""; b.setAttribute("aria-pressed",on);
     b.disabled=!on&&myReagents.length>=2;
-    b.onclick=()=>{ on?myReagents.splice(myReagents.indexOf(r.id),1):myReagents.push(r.id); renderMyReagents(); };
+    b.dataset.rid=r.id;
+    b.onclick=()=>{ if(!tutGate("my",r.id)) return; on?myReagents.splice(myReagents.indexOf(r.id),1):myReagents.push(r.id); renderMyReagents(); };
     $("myList").appendChild(b);
   });
 }
@@ -1119,6 +1157,7 @@ const getDamageByLevel = lv => lv*5;
 function getPolymerEffectText(rank,counterDmg){ return `無効:${rank===1?"Lv.1":`Lv.1-${rank}`} / 反撃:${counterDmg}DMG`; }
 
 function initGame(){
+  if(tut.active&&!tut._starting){ tutNudge(); return; }
   game={research:researchMode,playerHP:100,cpuHP:researchMode?1e6:100,turn:1,over:false,mode:"normal",usedExchange:false,usedAttack:false,usedSynth:false,unlocked:[],playerField:[],mainHand:[],subHand:[],selectedFieldUids:[],selectedExchangeUids:[],cpuField:[],cpuHand:[],myReagents:[...myReagents]};
   game.seenCpu=game.cpuHP; game.chr=myChar;
   { const r=chrOf(myChar); $("chrLine").textContent=r?`🥼 ${r.name}`:""; }
@@ -1205,6 +1244,7 @@ function renderRecipeTable(){
   if(!rows.length) tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:#647ba1">該当するレシピがありません</td></tr>';
 }
 function toggleRecipeModal(open){
+  if(!tutGate(open?"recipe":"recipeClose")) return;
   if(open) renderRecipeTable();
   $("recipeModal").classList.toggle("open",open);
 }
@@ -1370,6 +1410,7 @@ function onDeployFromHand(category,uid){
   if(game.over) return;
   if(game.mode==="exchange"){ toggleSelectExchangeCard(uid); return; }
   if(game.mode!=="normal"){ addLog("現在のモードを解除してから手札を場に出してください。","sys"); return; }
+  { const c0=[...game.mainHand,...game.subHand].find(x=>x.uid===uid); if(!tutGate("deploy",c0&&c0.id)) return; }
   if(game.playerField.length>=MAX_FIELD){ addLog(`PLAYER FIELDが満杯です（最大${MAX_FIELD}枚）。`,"sys"); return; }
   const hand=category==="main"?game.mainHand:game.subHand;
   const idx=hand.findIndex(c=>c.uid===uid);
@@ -1382,6 +1423,7 @@ function onDeployFromHand(category,uid){
 }
 function onClickPlayerFieldCard(uid){
   if(game.over||game.mode==="exchange") return;
+  { const c0=game.playerField.find(x=>x.uid===uid); if(!tutGate("select",c0&&c0.id)) return; }
   if(game.selectedFieldUids.includes(uid)){
     game.selectedFieldUids=game.selectedFieldUids.filter(id=>id!==uid);
   } else {
@@ -1395,6 +1437,7 @@ function setNaohMode(mode){
   renderAll();
 }
 function executeSynthesize(){
+  if(!tutGate("synth")) return;
   if(game.over||game.mode!=="normal"||game.usedSynth) return;
   const recipe=findMatchingRecipe();
   if(!recipe) return;
@@ -1439,6 +1482,7 @@ function getAttackPlan(sel){
   return null;
 }
 function executeAttack(){
+  if(!tutGate("attack")) return;
   const plan=getAttackPlan(getSelectedFieldCards());
   if(!plan) return;
   const a=plan.attacker, sup=plan.support;
@@ -1462,12 +1506,14 @@ function executeAttack(){
   renderAll();
 }
 function toggleRetreatMode(){
+  if(!tutGate("retreat")) return;
   if(game.over) return;
   if(game.mode==="retreat"){ game.mode="normal"; game.selectedFieldUids=[]; }
   else { game.mode="retreat"; game.selectedFieldUids=[]; game.selectedExchangeUids=[]; }
   renderAll();
 }
 function confirmRetreat(){
+  if(!tutGate("retreat")) return;
   if(game.over||game.mode!=="retreat") return;
   const sel=getSelectedFieldCards();
   if(sel.length===0) return;
@@ -1489,12 +1535,14 @@ function confirmRetreat(){
   renderAll();
 }
 function toggleExchangeMode(){
+  if(!tutGate("exMode")) return;
   if(game.over||game.usedExchange) return;
   if(game.mode==="exchange"){ game.mode="normal"; game.selectedExchangeUids=[]; }
   else { game.mode="exchange"; game.selectedFieldUids=[]; game.selectedExchangeUids=[]; }
   renderAll();
 }
 function toggleSelectExchangeCard(uid){
+  { const c0=[...game.mainHand,...game.subHand].find(x=>x.uid===uid); if(!tutGate("exSel",c0&&c0.id)) return; }
   if(game.subHand.some(c=>c.uid===uid&&c.fixed)){ addLog("マイ試薬は固定枠のため交換できません。","sys"); return; }
   if(game.selectedExchangeUids.includes(uid)) game.selectedExchangeUids=game.selectedExchangeUids.filter(id=>id!==uid);
   else if(game.selectedExchangeUids.length<EXCHANGE_LIMIT) game.selectedExchangeUids.push(uid);
@@ -1502,6 +1550,7 @@ function toggleSelectExchangeCard(uid){
   renderAll();
 }
 function confirmExchange(){
+  if(!tutGate("exConfirm")) return;
   if(game.over||game.mode!=="exchange"||game.usedExchange) return;
   if(game.selectedExchangeUids.length===0) return;
   if(game.research){ openExchangePicker(); return; }
@@ -1556,6 +1605,7 @@ function applyPicker(){
 }
 function closePicker(){ game.pick=null; $("pickModal").classList.remove("open"); }
 function endTurn(){
+  if(!tutGate("end")) return;
   if(game.over) return;
   game.mode="normal";
   game.selectedFieldUids=[];
@@ -1575,6 +1625,7 @@ function endTurn(){
   renderAll();
 }
 function runCpuTurn(){
+  if(game.tutorial){ tutCpuTurn(); return; }
   while(game.cpuHand.length<4) game.cpuHand.push(drawOneMain());
   const cpu=CPU_LEVELS[difficulty], t=game.turn+cpu.turnOffset;
   let deployed=0;
@@ -1743,6 +1794,194 @@ function checkVictoryState(){
 }
 
 
+/* ===== チュートリアル ===== */
+let tut={active:false};
+const TUT_KEY="organiclab51-tutdone";
+const tq=sel=>[...document.querySelectorAll(sel)];
+const tField=id=>tq(`#playerFieldGrid [data-cid="${id}"]`);
+const tMain=id=>tq(`#mainHandGrid [data-cid="${id}"]`);
+const tSub=id=>tq(`#subHandGrid [data-cid="${id}"]`);
+const tHas=id=>!!game&&game.playerField.some(c=>c.id===id);
+const tSel=()=>getSelectedFieldCards().map(c=>c.id);
+const tGone=id=>[$(id)].filter(Boolean);
+const TUT=[
+ {title:"① マイ試薬を選ぶ",
+  t:"対戦中、毎ターン手札に固定される「マイ試薬」を2枚選びます。<b>🧪マイ試薬を選ぶ</b>を開いて、<b>塩化メチル</b>と<b>混酸</b>をタップしてください。",
+  onEnter:()=>{ $("myBox").open=true; },
+  hl:()=>$("myBox").open?[...tq('#myList [data-rid="methylchloride_alcl3"]'),...tq('#myList [data-rid="mixed_acid"]')]:[$("myBox").querySelector("summary")],
+  done:()=>myReagents.length===2&&myReagents.includes("methylchloride_alcl3")&&myReagents.includes("mixed_acid"),
+  allow:{my:["methylchloride_alcl3","mixed_acid"]}},
+ {title:"② 研究員を選ぶ",
+  t:"研究員は、得意な化合物の攻撃にダメージ+5などのバフをくれます。ニトロ系が得意な<b>爆轟 ダイナ</b>を選んでください。",
+  hl:()=>tq('#rsGrid [data-rsid="dyna"]'), done:()=>myChar==="dyna", allow:{chr:["dyna"]}},
+ {title:"③ 相手の強さを選ぶ",
+  t:"対戦するCPUの強さを選びます。まずは<b>弱い</b>を押して、ゲームを始めましょう。",
+  hl:()=>tGone("btnWeak"), done:()=>!!tut.gameStarted, allow:{start:["weak"]}},
+ {title:"④ 化合物を場に出す",
+  t:"ここが対戦画面です。HPは両者100で、先に相手のHPを0にしたほうの勝ち。<br>まずメイン手札の<b>ベンゼン</b>をタップして場に出しましょう。",
+  hl:()=>tMain("benzene"), done:()=>tHas("benzene"), allow:{deploy:["benzene"]}},
+ {title:"⑤ 試薬を場に出す",
+  t:"次に、サブ手札の📌<b>塩化メチル</b>（マイ試薬）をタップして場に出します。化合物と試薬を場で組み合わせて反応させるのが基本です。",
+  hl:()=>tSub("methylchloride_alcl3"), done:()=>tHas("methylchloride_alcl3"), allow:{deploy:["methylchloride_alcl3"]}},
+ {title:"⑥ 合成する",
+  t:"場の<b>ベンゼン</b>と<b>塩化メチル</b>を両方タップして選び、<b>⚗️反応実行</b>を押してください。ベンゼン＋塩化メチル→<b>トルエン</b>（フリーデル・クラフツ反応）ができます。",
+  hl:()=>{ const s=tSel(); return (s.includes("benzene")&&s.includes("methylchloride_alcl3"))?tGone("btnSynthesize"):[...tField("benzene"),...tField("methylchloride_alcl3")].filter(e=>!e.classList.contains("selected")); },
+  done:()=>tHas("toluene"), allow:{select:["benzene","methylchloride_alcl3"],synth:true}},
+ {title:"⑦ 攻撃する",
+  t:()=>{ const lv=COMPOUNDS.find(c=>c.id==="toluene").lv; return `できた<b>トルエン</b>（Lv.${lv}）をタップして選び、<b>⚔️攻撃</b>を押してください。ダメージはLv×5＝${getDamageByLevel(lv)}。<br>攻撃に使ったカードは消えますが、一度合成した化合物は次のターンから手札に引けるようになります。`; },
+  hl:()=>tSel().includes("toluene")?tGone("btnAttack"):tField("toluene"),
+  done:()=>game.usedAttack, allow:{select:["toluene"],attack:true}},
+ {title:"⑧ ターンを終える",
+  t:"1ターンに攻撃できるのは1回です。<b>⏭️ターン終了</b>を押すと、相手のターンになります。",
+  hl:()=>tGone("btnEndTurn"), done:()=>game.turn>=2, allow:{end:true}},
+ {title:"⑨ 攻撃を受けた！", info:true,
+  t:()=>`相手が化合物を場に出して攻撃してきました。あなたのHPは<b>${game.playerHP}</b>になりました。<br>相手の場のカードは伏せられていて、攻撃すると正体がわかります。<br>※<b>高分子（ポリマー）</b>を場に置いたままターンを終えると、相手の攻撃を防いで反撃できます（今回は省略）。`},
+ {title:"⑩ レシピ一覧を開く",
+  t:"作りたい化合物のレシピは、いつでも確認できます。<b>📖反応レシピ一覧</b>を押してください。",
+  hl:()=>tGone("btnRecipeBook"), done:()=>$("recipeModal").classList.contains("open"), allow:{recipe:true}},
+ {title:"⑪ レシピを検索する",
+  t:"検索欄に<b>トリニトロトルエン</b>と入力してください。（入力しづらいときは下のボタンで自動入力できます）",
+  hl:()=>tGone("recipeSearchInput"),
+  done:()=>($("recipeSearchInput").value||"").includes("トリニトロトルエン"),
+  auto:{label:"自動入力する",run:()=>{ $("recipeSearchInput").value="トリニトロトルエン"; renderRecipeTable(); }},
+  allow:{}},
+ {title:"⑫ レシピを読む",
+  t:"表示された行を見てください。<b>トルエン ＋ 混酸 → トリニトロトルエン（TNT）</b>。TNTは相手のシールドを貫通する強力なカードです。<br>確認できたら<b>✕閉じる</b>を押します。",
+  hl:()=>tq("#recipeModal .modal-header button"), done:()=>!$("recipeModal").classList.contains("open"), allow:{recipeClose:true}},
+ {title:"⑬ 手札を交換する",
+  t:"サブ手札に<b>塩化水素</b>と<b>臭素</b>が来ています。今は使わないので引き直しましょう。手札交換は1ターンに2枚まで（📌マイ試薬は交換できません）。<br>まず<b>🔄手札交換</b>を押してください。",
+  onEnter:()=>tutPrepare(),
+  hl:()=>tGone("btnExchangeMode"), done:()=>game.mode==="exchange"||game.usedExchange, allow:{exMode:true}},
+ {title:"⑭ 交換するカードを選ぶ",
+  t:"サブ手札の<b>塩化水素</b>と<b>臭素</b>をタップして選んでください。",
+  hl:()=>[...tSub("hcl"),...tSub("bromine")].filter(e=>!e.classList.contains("exchange-selected")),
+  done:()=>{ const ids=game.selectedExchangeUids.map(u=>(game.subHand.find(c=>c.uid===u)||{}).id).sort().join(","); return ids==="bromine,hcl"||game.usedExchange; },
+  allow:{exSel:["hcl","bromine"]}},
+ {title:"⑮ 交換を確定する",
+  t:"<b>選択した手札を交換確定</b>を押します。選んだ2枚が新しいカードに入れ替わります。",
+  hl:()=>tGone("btnConfirmExchange"), done:()=>game.usedExchange, allow:{exConfirm:true,exSel:["hcl","bromine"]}},
+ {title:"⑯ トルエンと混酸を場に出す",
+  t:"さっき合成したので、メイン手札に<b>トルエン</b>が戻っています。トルエンと、サブ手札の📌<b>混酸</b>をタップして場に出してください。",
+  hl:()=>[...(tHas("toluene")?[]:tMain("toluene")),...(tHas("mixed_acid")?[]:tSub("mixed_acid"))],
+  done:()=>tHas("toluene")&&tHas("mixed_acid"), allow:{deploy:["toluene","mixed_acid"]}},
+ {title:"⑰ ニトロ化して合成",
+  t:"場の<b>トルエン</b>と<b>混酸</b>を両方選んで<b>⚗️反応実行</b>。<b>トリニトロトルエン（TNT）</b>ができます。",
+  hl:()=>{ const s=tSel(); return (s.includes("toluene")&&s.includes("mixed_acid"))?tGone("btnSynthesize"):[...tField("toluene"),...tField("mixed_acid")].filter(e=>!e.classList.contains("selected")); },
+  done:()=>tHas("tnt"), allow:{select:["toluene","mixed_acid"],synth:true}},
+ {title:"⑱ TNTで攻撃",
+  t:()=>{ const lv=COMPOUNDS.find(c=>c.id==="tnt").lv; return `<b>TNT</b>（Lv.${lv}）を選んで<b>⚔️攻撃</b>。TNTは防御貫通なので、相手がシールドを張っていても通りやすいカードです。<br>さらに爆轟 ダイナの固有バフで、ニトロ系は<b>ダメージ+5</b>（合計${getDamageByLevel(lv)+5}）、有効Lv+1、攻撃後HP+5の効果があります。`; },
+  hl:()=>tSel().includes("tnt")?tGone("btnAttack"):tField("tnt"),
+  done:()=>game.usedAttack, allow:{select:["tnt"],attack:true}},
+ {title:"チュートリアル終了！", info:true, final:true, btn:"ホームへ戻る",
+  t:"おつかれさま！ 合成→攻撃→防御→レシピ確認→手札交換の流れを一通り体験しました。<br>ほかの化合物や高分子シールドは、レシピ一覧を見ながら自分で組み立ててみてください。長押しでカードの構造式も見られます。"}
+];
+function tutGate(kind,id){
+  if(!tut.active) return true;
+  const st=TUT[tut.i]; const a=(st&&st.allow)||{}; const v=a[kind];
+  if(v===true||(Array.isArray(v)&&v.includes(id))) return true;
+  tutNudge(); return false;
+}
+function tutNudge(){
+  const w=$("tpWarn"), b=$("tpBox"); if(!w) return;
+  w.textContent="いまは光っている操作を進めてください。";
+  b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+  clearTimeout(tut.warnT); tut.warnT=setTimeout(()=>{ w.textContent=""; },2200);
+}
+function startTutorial(){
+  if(tut.active) return;
+  tut={active:true,i:0,ack:false,gameStarted:false,_starting:false,abortArm:false,
+       saved:{prof:profile,chr:myChar,my:[...myReagents]}};
+  profile=null; refreshProfUI();
+  myReagents.splice(0); myChar=null; renderMyReagents(); renderChars();
+  TUT.forEach(s=>{ s.entered=false; s.scrolled=false; });
+  document.body.classList.add("tut-on");
+  $("home").style.display="flex"; $("home").scrollTop=0;
+  tut.timer=setInterval(tutTick,150);
+  tutTick();
+}
+function tutOnStart(){
+  game.tutorial=true; game.cpuHand=[]; tut.gameStarted=true;
+}
+function tutPrepare(){
+  // 手札交換の練習用に塩化水素・臭素をサブ手札へ、トルエンをメイン手札へ入れておく
+  ["hcl","bromine"].forEach(id=>{
+    if(game.subHand.some(c=>c.id===id&&!c.fixed)) return;
+    const card=createSubCard(REAGENTS.find(r=>r.id===id));
+    const i=game.subHand.findIndex(c=>!c.fixed&&c.id!=="hcl"&&c.id!=="bromine");
+    if(i>=0) game.subHand[i]=card; else game.subHand.push(card);
+  });
+  if(!game.mainHand.some(c=>c.id==="toluene")&&!tHas("toluene")){
+    const card=createMainCard(COMPOUNDS.find(c=>c.id==="toluene"),false);
+    if(game.mainHand.length>=DRAW_MAIN_TARGET) game.mainHand.pop();
+    game.mainHand.push(card);
+  }
+  renderAll();
+}
+function tutCpuTurn(){
+  const card=createMainCard(COMPOUNDS.find(c=>c.id==="cyclohexane"),false);
+  game.cpuField.push(card);
+  addLog("CPUがカードを1枚伏せて場に出した。");
+  cpuAttackOnce(card);
+}
+function tutRender(){
+  const st=TUT[tut.i]; if(!st) return;
+  $("tpStep").textContent=`${tut.i+1} / ${TUT.length}`;
+  $("tpBar").style.width=`${Math.round(tut.i/(TUT.length-1)*100)}%`;
+  $("tpTitle").textContent=st.title;
+  const tx=typeof st.t==="function"?st.t():st.t;
+  if(tut.lastText!==tx){ $("tpText").innerHTML=tx; tut.lastText=tx; }
+  $("tpNext").style.display=st.info?"":"none";
+  $("tpNext").textContent=st.btn||"次へ ▶";
+  const au=$("tpAuto"); au.style.display=st.auto?"":"none"; if(st.auto) au.textContent=st.auto.label;
+  $("tpAbort").style.display=st.final?"none":"";
+}
+function tutTick(){
+  if(!tut.active) return;
+  const st=TUT[tut.i]; if(!st) return;
+  if(!st.entered){ st.entered=true; tut.ack=false; tut.lastText=null; tut.hlSet=[]; st.onEnter&&st.onEnter(); $("tpWarn").textContent=""; }
+  tutRender();
+  const els=(st.hl?st.hl():[]).filter(Boolean);
+  (tut.hlSet||[]).forEach(e=>{ if(!els.includes(e)) e.classList.remove("tut-hl"); });
+  els.forEach(e=>e.classList.add("tut-hl"));
+  tut.hlSet=els;
+  if(els.length&&!st.scrolled){ st.scrolled=true; try{ els[0].scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} }
+  if(st.info?tut.ack:st.done()){
+    (tut.hlSet||[]).forEach(e=>e.classList.remove("tut-hl"));
+    if(st.final){ tutFinish(); return; }
+    tut.i++; tut.ack=false;
+    tutTick();
+  }
+}
+function tutNext(){ tut.ack=true; tutTick(); }
+function tutAuto(){ const st=TUT[tut.i]; if(st&&st.auto) st.auto.run(); tutTick(); }
+function tutAbortBtn(){
+  const b=$("tpAbort");
+  if(!tut.abortArm){ tut.abortArm=true; b.textContent="もう一度押すと中断"; clearTimeout(tut.abortT); tut.abortT=setTimeout(()=>{ tut.abortArm=false; b.textContent="中断"; },3000); return; }
+  tutEnd(); showHome();
+}
+function tutEnd(){
+  if(!tut.active) return;
+  clearInterval(tut.timer); clearTimeout(tut.warnT); clearTimeout(tut.abortT);
+  tq(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
+  const sv=tut.saved; tut.active=false;
+  document.body.classList.remove("tut-on");
+  $("tpAbort").textContent="中断";
+  if(game) game.tutorial=false;
+  profile=sv.prof; refreshProfUI();
+  myReagents.splice(0,myReagents.length,...sv.my); myChar=sv.chr;
+  renderMyReagents(); renderChars(); tutHome();
+}
+function tutFinish(){
+  try{ localStorage.setItem(TUT_KEY,"1"); }catch(e){}
+  tutEnd(); showHome(); $("home").scrollTop=0;
+}
+function tutHome(){
+  let done=false; try{ done=!!localStorage.getItem(TUT_KEY); }catch(e){}
+  if($("btnTutorial")) $("btnTutorial").textContent=done?"📘 もう一度チュートリアルを見る":"📘 チュートリアルを始める";
+  if($("tutNote")) $("tutNote").textContent=done?"✔ チュートリアル完了済み。いつでもやり直せます（記録には残りません）":"はじめての方へ：画面の指示どおりに押すだけで、合成→攻撃→防御の流れを体験できます（約3分・記録には残りません）";
+}
+tutHome();
+
 /* ===== 骨格構造式（長押し表示用） ===== */
 function molSvg(fn){
   const A={},B=[]; const D=Math.PI/180;
@@ -1878,6 +2117,7 @@ function buildCardElement(card,options={}){
   } else {
     el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">REAGENT</span><span class="dmg-badge" style="color:#64748b;">SUB</span></div>${body}`;
   }
+  el.dataset.cid=card.id;
   if(onClick&&!isCpu) el.onclick=onClick;
   attachLongPress(el,card);
   return el;
