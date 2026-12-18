@@ -26,11 +26,26 @@ header{background:rgba(9,13,22,.94);backdrop-filter:blur(10px);border-bottom:1px
 .turn-badge strong{font-size:20px;color:#ffd166}
 .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(4,7,14,.86);backdrop-filter:blur(6px);z-index:100;padding:16px;overflow-y:auto;align-items:flex-start;justify-content:center}
 .modal-backdrop.open{display:flex}
+#prepPanel{display:none}
+#home.prep .lab-panel:not([data-prep]):not(#prepPanel){display:none}
+#home.prep #prepPanel{display:block}
+#storyDlg{display:none;position:fixed;inset:0;z-index:300;background:rgba(4,7,14,.78);align-items:flex-end;justify-content:center;padding:16px}
+#storyDlg.open{display:flex}
+.sd-box{background:#0d1422;border:1.5px solid #2e4d80;border-radius:14px;max-width:720px;width:100%;padding:16px 18px;box-shadow:0 16px 48px rgba(0,0,0,.85);cursor:pointer}
+.sd-speaker{font-weight:bold;font-size:15px;margin-bottom:6px;letter-spacing:1px}
+.sd-text{font-size:15px;line-height:1.7;min-height:3.4em;color:#e2e8f0}
+.sd-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+#storyBar{display:none;margin:6px 0;padding:8px 12px;border:1px solid #f59e0b;border-radius:10px;background:rgba(245,158,11,.12);color:#fde68a;font-size:13px;font-weight:bold;line-height:1.5}
+.card.story-des{outline:2px solid #fbbf24;box-shadow:0 0 12px rgba(251,191,36,.7)}
+.story-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #1f3357;border-radius:10px;margin-bottom:8px;flex-wrap:wrap}
+.story-row small{display:block;color:#94a3b8;margin-top:2px}
 .modal-box{background:#0d1422;border:1.5px solid #2e4d80;border-radius:16px;max-width:980px;width:100%;margin:20px auto;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.85)}
 .modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f3357;padding-bottom:10px;margin-bottom:12px}
 .modal-header h2{margin:0;font-size:18px;color:#00f0ff;letter-spacing:1px}
 .recipe-controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .recipe-tabs{display:flex;gap:6px;flex-wrap:wrap}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){select,input[type=text],input:not([type]){font-size:16px!important}}
 .recipe-search{background:#080d17;border:1px solid #2e5082;color:#e6f1ff;border-radius:8px;padding:6px 10px;font-size:12.5px;min-width:210px}
 .recipe-search:focus{outline:none;border-color:#00f0ff}
 .recipe-table-wrap{max-height:60vh;overflow:auto;border:1px solid #1b2d4d;border-radius:10px}
@@ -296,30 +311,35 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
     <h1>ORGANIC LAB</h1>
     <div class="lab-sub">ORGANIC SYNTHESIS CARD BATTLE</div>
   </div>
+  <section class="lab-panel" id="prepPanel"><span class="lab-tag">SORTIE</span>
+    <p class="lab-note" id="prepNote"></p>
+    <button class="btn-red" id="btnSortie">⚔️ 出撃</button>
+    <button class="btn-amber" id="btnPrepBack">↩️ ストーリーに戻る</button>
+  </section>
   <section class="lab-panel"><span class="lab-tag">TUTORIAL</span>
     <p class="lab-note" id="tutNote">はじめての方へ：画面の指示どおりに押すだけで、合成→攻撃→防御の流れを体験できます（約3分・記録には残りません）</p>
     <button class="btn-amber" id="btnTutorial" onclick="startTutorial()">📘 チュートリアルを始める</button>
+  </section>
+  <section class="lab-panel"><span class="lab-tag">STORY</span>
+    <p class="lab-note" id="storyNote">ORGANIC LABの最上階を目指す物語。各章は「合成ミッション」と「指定化合物バトル」の2幕です。</p>
+    <button class="btn-amber" id="btnStory" onclick="openStoryMenu()">📖 ストーリーを始める</button>
   </section>
   <section class="lab-panel"><span class="lab-tag">RESEARCHER ID</span>
     <div class="id-row"><div class="id-badge">🥼</div>
       <div class="id-info"><b id="homeProf">ゲスト</b><small id="homeRate">ログインして記録を残そう</small></div>
       <button class="btn-amber" onclick="openProfile()">ログイン／記録</button></div>
   </section>
-  <section class="lab-panel"><span class="lab-tag">MY REAGENTS</span>
+  <section class="lab-panel" data-prep="1"><span class="lab-tag">MY REAGENTS</span>
     <details id="myBox"><summary>🧪 マイ試薬を選ぶ（<span id="myCount">0 / 2</span>）</summary><div id="myList"></div></details>
   </section>
-  <section class="lab-panel"><span class="lab-tag">RESEARCHER</span>
+  <section class="lab-panel" data-prep="1"><span class="lab-tag">RESEARCHER</span>
     <div class="rs-grid" id="rsGrid"></div>
     <p id="rsInfo"></p>
   </section>
   <section class="lab-panel"><span class="lab-tag">EXPERIMENT</span>
-    <p class="lab-note">対戦するCPUの強さを選んでください ／ カード長押しで構造式</p>
-    <div class="cpu-grid">
-      <button class="btn-green" id="btnWeak" onclick="startGame('weak')">弱い</button>
-      <button class="btn-cyan primary" onclick="startGame('normal')">普通</button>
-      <button class="btn-red" onclick="startGame('strong')">強い</button>
-      <button class="btn-drk" onclick="startGame('drk')">💀 Dr.K（最強）</button>
-    </div>
+    <p class="lab-note">好きな段位に挑戦できます。ストーリーは下のパネルから ／ カード長押しで構造式</p>
+    <div class="cpu-grid" id="cpuGrid">
+      </div>
   </section>
   <section class="lab-panel"><span class="lab-tag">FREE RESEARCH / ONLINE</span>
     <p class="lab-note">🔬 HPなし・与ダメージ累計を競う</p>
@@ -368,6 +388,12 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
   <div id="structNote"></div>
   <div id="structSimp"></div>
 </div></div>
+<div class="modal-backdrop" id="storyModal" onclick="if(event.target===this) closeStoryMenu()">
+<div class="modal-box" style="max-width:640px">
+  <div class="modal-header"><h2>📖 STORY</h2><button class="btn-red btn-sm" onclick="closeStoryMenu()">✕ 閉じる</button></div>
+  <div id="storyList"></div>
+</div></div>
+<div id="storyDlg"><div class="sd-box" id="sdBox"><div class="sd-speaker" id="sdSpeaker"></div><div class="sd-text" id="sdText"></div><div class="sd-foot" id="sdFoot"></div></div></div>
 <div class="modal-backdrop" id="recipeModal" onclick="if(event.target===this) toggleRecipeModal(false)">
 <div class="modal-box">
   <div class="modal-header">
@@ -436,6 +462,7 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
     <span class="hint-text">高分子(POLYMER)を場に置いてターン終了すると、相手攻撃を無効化＋カウンター反撃を発動！</span>
   </div>
   <div class="card-grid" id="playerFieldGrid"></div>
+  <div id="storyBar"></div>
   <div class="status-banner" id="statusBanner">
     <span id="statusGuide">【通常モード】手札をクリックで場に出せます。場のカードを選択して合成・攻撃を実行。</span>
     <span id="recipeMatchPreview" style="color:#ffd166;font-weight:bold;"></span>
@@ -447,6 +474,8 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
       <select id="naohMode" class="recipe-search" onchange="setNaohMode(this.value)"></select></label>
     <label id="heatPicker" style="display:none;align-items:center;gap:6px;font-size:12px;font-weight:bold;width:100%">♨️ 加熱の使い方
       <select id="heatMode" class="recipe-search" onchange="setHeatMode(this.value)"></select></label>
+    <label id="halPicker" style="display:none;align-items:center;gap:6px;font-size:12px;font-weight:bold;width:100%">🧪 ハロゲンの種類
+      <select id="halMode" class="recipe-search" onchange="setHalMode(this.value)"></select></label>
     <button class="btn-green" id="btnSynthesize" onclick="executeSynthesize()" disabled>⚗️ 反応実行 (SYNTHESIZE)</button>
     <button class="btn-red" id="btnAttack" onclick="executeAttack()" disabled>⚔️ 攻撃 (ATTACK)</button>
     <button class="btn-amber" id="btnRetreatMode" onclick="toggleRetreatMode()">↩️ 研究・退却 (RETREAT)</button>
@@ -571,7 +600,13 @@ const COMPOUNDS = [
   M("mma","メタクリル酸メチル","CH₂=C(CH₃)COOCH₃",4,"🧪"),
   M("urea","尿素","(NH₂)₂CO",3,"🧫"),
   M("caprolactam","ε-カプロラクタム","C₆H₁₁NO",5,"⭕"),
-  M("bisphenola","ビスフェノールA","(CH₃)₂C(C₆H₄OH)₂",8,"🔷"),
+  M("bisphenola","ビスフェノールA","(CH₃)₂C(C₆H₄OH)₂",6,"🔷"),
+  M("chlorobenzene","クロロベンゼン","C₆H₅Cl",2,"🟢"),
+  M("tetrachlorobenzene","1,2,4,5-テトラクロロベンゼン","C₆H₂Cl₄",3,"🟢"),
+  M("tcp","2,4,5-トリクロロフェノール","C₆H₂Cl₃OH",4,"🟢"),
+  M("chloroaceticacid","クロロ酢酸","ClCH₂COOH",4,"🟢"),
+  M("t245","2,4,5-T（除草剤）","C₈H₅Cl₃O₃",8,"🌾"),
+  M("tcdd","ダイオキシン類（TCDD）","C₁₂H₄Cl₄O₂",8,"☠️"),
   P("pvc","ポリ塩化ビニル（PVC）","-(CH₂-CHCl)n-",2,5,"🚰"),
   P("neoprene","クロロプレンゴム","-(CH₂-CCl=CH-CH₂)n-",2,5,"🤿"),
   P("polyacrylicacid","ポリアクリル酸","-(CH₂-CH(COOH))n-",2,5,"💧"),
@@ -579,7 +614,7 @@ const COMPOUNDS = [
   P("pmma","アクリル樹脂（PMMA）","-(CH₂-C(CH₃)(COOCH₃))n-",4,15,"🔍"),
   P("urearesin","尿素樹脂","-(NH-CO-NH-CH₂)n-",4,15,"🔌"),
   P("nylon6","ナイロン6","-[NH-(CH₂)₅-CO]n-",5,20,"🧦"),
-  P("polycarbonate","ポリカーボネート","-[O-C₆H₄-C(CH₃)₂-C₆H₄-O-CO]n-",9,40,"💿"),
+  P("polycarbonate","ポリカーボネート","-[O-C₆H₄-C(CH₃)₂-C₆H₄-O-CO]n-",7,30,"💿"),
   P("pan","ポリアクリロニトリル（アクリル繊維）","-(CH₂-CH(CN))n-",2,5,"🧵"),
   P("nbr","ニトリルゴム（NBR）","-(CH₂-CH=CH-CH₂)n-(CH₂-CH(CN))m-",5,20,"🧤"),
   P("abs","ABS樹脂","アクリロニトリル・ブタジエン・スチレン共重合体",6,25,"🧱"),
@@ -611,7 +646,8 @@ const REAGENTS = [
   S("nano2_naoh","NaNO₂/NaOH","亜硝酸ナトリウム・NaOH","🧡"), S("heat","加熱","HEAT / Δ（選択式）","♨️"), S("polymerization","重合","POLYMERIZATION","🧬"), S("hcn","シアン化水素","HCN","☠️"), S("hcl","塩化水素","HCl","🧂")
 ];
 
-const HEAT_MODES=[S("heat","加熱","Δ","♨️"), S("heat_s","硫黄+加熱","S₈ / Δ","🟡")];
+const HEAT_MODES=[S("heat","加熱","Δ","♨️"), S("heat_s","硫黄+加熱","S₈ / Δ","🟡"), S("heat_hot","過熱","ΔΔ（高温）","🔥")];
+const HAL_MODES=[S("bromine","臭素","Br₂","🟤"), S("chlorine","塩素","Cl₂","🟢")];
 const NAOH_MODES=[S("naoh","水ナト","NaOH","🧼"), S("naoh_co2","水ナト+CO₂","NaOH / CO₂","🫧"), S("naoh_i2","水ナト+ヨウ素","NaOH / I₂","🟣")];
 const HEAL=10;
 const STRUCT={"methane": "H₃C–H", "ethane": "H₃C–CH₃", "propane": "H₃C–CH₂–CH₃", "ethylene": "H₂C=CH₂", "propene": "H₂C=CH–CH₃", "acetylene": "HC≡CH", "benzene": "⬡（ベンゼン環：C₆H₆）", "methanol": "H₃C–OH", "ethyleneoxide": "H₂C–CH₂ を O が橋かけした三員環\\n（H₂C–O–CH₂ 環）", "ethyleneglycol": "HO–CH₂–CH₂–OH", "bromoethane": "H₃C–CH₂–Br", "ethanol": "H₃C–CH₂–OH", "acetaldehyde": "H₃C–CH=O", "formaldehyde": "H₂C=O", "formicacid": "H–C(=O)–OH", "methylformate": "H–C(=O)–O–CH₃", "cumene": "⬡–CH(CH₃)₂", "nitrobenzene": "⬡–NO₂", "benzenesulfonicacid": "⬡–SO₃H", "toluene": "⬡–CH₃", "styrene": "⬡–CH=CH₂", "aceticacid": "H₃C–C(=O)–OH", "diethylether": "H₃C–CH₂–O–CH₂–CH₃", "phenol": "⬡–OH", "acetone": "H₃C–C(=O)–CH₃", "methylacetate": "H₃C–C(=O)–O–CH₃", "benzoicacid": "⬡–COOH", "aniline": "⬡–NH₂", "pxylene": "H₃C–⬡–CH₃（パラ：1,4位）", "ethylacetate": "H₃C–C(=O)–O–CH₂–CH₃", "aceticanhydride": "H₃C–C(=O)–O–C(=O)–CH₃", "salicylicacid": "HO–⬡–COOH（オルト：隣り合う位置）", "terephthalicacid": "HOOC–⬡–COOH（パラ：1,4位）", "parahydroxyazobenzene": "HO–⬡–N=N–⬡（OHはパラ位）", "methylsalicylate": "HO–⬡–C(=O)–O–CH₃（オルト）", "acetylsalicylicacid": "CH₃C(=O)O–⬡–COOH（オルト）", "combustion": "O=C=O ＋ H–O–H\\n（二酸化炭素と水）", "tnt": "⬡（1位CH₃、2・4・6位に NO₂）\\n2,4,6-トリニトロトルエン", "picricacid": "⬡（1位OH、2・4・6位に NO₂）\\n2,4,6-トリニトロフェノール", "pnitrophenol": "HO–⬡–NO₂（パラ）", "paminophenol": "HO–⬡–NH₂（パラ）", "acetaminophen": "HO–⬡–NH–C(=O)–CH₃（パラ）", "cyclohexane": "(CH₂)₆ の六員環（すべて単結合）", "cyclohexene": "六員環（1か所だけ C=C）", "bromocyclohexane": "六員環 C₆H₁₁–Br", "cyclohexanol": "六員環 C₆H₁₁–OH", "cyclohexanone": "六員環のうち1か所が C=O", "benzaldehyde": "⬡–CH=O", "hexanedial": "O=CH–(CH₂)₄–CH=O", "adipicacid": "HOOC–(CH₂)₄–COOH", "hexanediimine": "HN=CH–(CH₂)₄–CH=NH", "hmda": "H₂N–(CH₂)₆–NH₂", "sulfanilicacid": "H₂N–⬡–SO₃H（パラ）", "sulfanilamide": "H₂N–⬡–SO₂–NH₂（パラ）", "allylbromide": "H₂C=CH–CH₂–Br", "allylalcohol": "H₂C=CH–CH₂–OH", "glycerol": "HO–CH₂–CH(OH)–CH₂–OH", "nitroglycerin": "O₂N–O–CH₂–CH(O–NO₂)–CH₂–O–NO₂", "oxylene": "⬡（隣り合う2か所に CH₃：オルト）", "phthalicacid": "⬡（隣り合う2か所に COOH：オルト）", "phthalicanhydride": "⬡の隣り合う2か所に\\n–C(=O)–O–C(=O)– の五員環が縮合", "alkyd": "フタル酸とグリセリンがエステル結合でつながった網目状ポリエステル\\n–[O–CH₂–CH(–)–CH₂–O–C(=O)–⬡–C(=O)]n–", "maleicanhydride": "HC=CH の両端に –C(=O)–O–C(=O)– がつながる五員環", "butadiene": "H₂C=CH–CH=CH₂", "isoprene": "H₂C=C(CH₃)–CH=CH₂", "polyisoprene": "–[CH₂–C(CH₃)=CH–CH₂]n–", "polybutadiene": "–[CH₂–CH=CH–CH₂]n–", "sbr": "–[CH₂–CH=CH–CH₂]n–[CH₂–CH(⬡)]m–", "naphthalene": "⬡⬡（ベンゼン環2つが1辺を共有）", "naphthol": "ナフタレンの2位に –OH", "sudan1": "⬡–N=N–（ナフタレン1位）、2位に –OH\\n1-フェニルアゾ-2-ナフトール", "orange2": "NaO₃S–⬡–N=N–（ナフタレン1位）、2位に –OH", "polyethylene": "–[CH₂–CH₂]n–", "polypropylene": "–[CH₂–CH(CH₃)]n–", "polystyrene": "–[CH₂–CH(⬡)]n–", "polyvinylacetate": "–[CH₂–CH(O–C(=O)–CH₃)]n–", "phenolresin": "フェノールの環どうしが –CH₂– でつながった網目構造", "polyvinylalcohol": "–[CH₂–CH(OH)]n–", "pet": "–[O–CH₂CH₂–O–C(=O)–⬡–C(=O)]n–", "nylon66": "–[NH–(CH₂)₆–NH–C(=O)–(CH₂)₄–C(=O)]n–", "vinylon": "PVAのOH2つが –O–CH₂–O– で橋かけ（アセタール化）", "aramid": "–[NH–(CH₂)₆–NH–C(=O)–⬡–C(=O)]n–\\n（テレフタル酸由来の環がパラ位）", "water": "H–O–H", "hydrogen": "H–H", "oxygen": "O=O", "bromine": "Br–Br", "sulfuric": "HO–S(=O)₂–OH", "mercury_cat": "HgSO₄（硫酸水銀）＋ H₂SO₄", "phosphoric_cat": "O=P(OH)₃", "kmno4": "K⁺ ［MnO₄］⁻", "mixed_acid": "HO–NO₂（硝酸）＋ H₂SO₄", "methylchloride_alcl3": "H₃C–Cl（AlCl₃が触媒）", "sn_hcl": "Sn ＋ HCl（還元剤）", "naoh": "Na⁺ OH⁻", "naoh_co2": "Na⁺ OH⁻ ＋ O=C=O", "naoh_i2": "Na⁺ OH⁻ ＋ I–I", "ozone": "O₃（O=O⁺–O⁻）→ Zn で還元", "ammonia": "NH₃", "tollens": "［H₃N–Ag–NH₃］⁺", "fehling": "Cu²⁺（酒石酸イオンと錯体）", "nano2_naoh": "Na⁺ NO₂⁻ ＋ NaOH", "heat": "（加熱：構造式なし）", "polymerization": "（重合：構造式なし）"};
@@ -625,8 +661,8 @@ Object.assign(STRUCT,{"heat_s":"S₈ ＋ 加熱（Δ）\n（ゴムの加硫に�
 Object.assign(STRUCT,{"lacticacid": "CH₃–CH(OH)–COOH\n（不斉炭素をもつヒドロキシ酸）", "divinylbenzene": "ベンゼン環の1,4位（または1,3位）に –CH=CH₂ が2つ\n（架橋剤）", "trimethylamine": "N(CH₃)₃\n（第三級アミン）", "pla": "–[O–CH(CH₃)–CO]n–\n（乳酸のポリエステル・生分解性）", "crosslinkedps": "ポリスチレン鎖どうしを\nジビニルベンゼン由来の橋で結んだ三次元網目", "pssa": "–[CH₂–CH(C₆H₄–SO₃H)]n–\n（水に溶ける高分子電解質）", "cation_resin": "架橋PSのベンゼン環に –SO₃H\nNa⁺ などの陽イオンと H⁺ を交換する", "chloromethylps": "架橋PSのベンゼン環に –CH₂Cl\n（陰イオン交換樹脂の前駆体）", "anion_resin": "架橋PSのベンゼン環に –CH₂–N⁺(CH₃)₃ Cl⁻\nCl⁻ などの陰イオンを交換する", "hcl": "H–Cl"});
 Object.assign(STRUCT,{"vinylchloride": "H₂C=CH–Cl", "chloroprene": "H₂C=C(Cl)–CH=CH₂", "acrylicacid": "H₂C=CH–COOH", "mma": "H₂C=C(CH₃)–COO–CH₃", "urea": "H₂N–CO–NH₂", "caprolactam": "六員環でなく七員環のラクタム\n(CH₂)₅–C(=O)–NH（環状アミド）", "bisphenola": "HO–C₆H₄–C(CH₃)₂–C₆H₄–OH", "pvc": "–[CH₂–CHCl]n–", "neoprene": "–[CH₂–C(Cl)=CH–CH₂]n–", "polyacrylicacid": "–[CH₂–CH(COOH)]n–", "sap": "–[CH₂–CH(COONa)]n–\n水を大量に抱え込む（紙おむつ）", "pmma": "–[CH₂–C(CH₃)(COOCH₃)]n–\n透明で硬い（アクリル板）", "urearesin": "–[NH–CO–NH–CH₂]n–\n（熱硬化性・ユリア樹脂）", "nylon6": "–[NH–(CH₂)₅–CO]n–", "polycarbonate": "–[O–C₆H₄–C(CH₃)₂–C₆H₄–O–CO]n–\n（透明で割れにくい）"});
 const R = (cat,inp,out,label) => ({cat,in:inp,out,label});
-const isPiercing = c => ["combustion","tnt","picricacid","nitroglycerin"].includes(c.id);
-const canBlock = (shield,a,chr) => { const lv=a.effLv||a.lv, rk=shRank(shield,chr); return isPiercing(a) ? rk>lv : rk>=lv; };
+const isPiercing = c => ["combustion","tnt","picricacid","nitroglycerin","tcdd"].includes(c.id);
+const canBlock = (shield,a,chr) => { const lv=(a.effLv||a.lv)+(a.storyDes?3:0), rk=shRank(shield,chr); return (isPiercing(a)||a.storyDes) ? rk>lv : rk>=lv; };
 const A="ALIPHATIC", B="AROMATIC", C="POLYMER";
 const RECIPES = [
   R("ALIPHATIC",["acetylene","hcl"],["vinylchloride"],"アセチレンへの塩化水素付加（塩化ビニル）"),
@@ -728,6 +764,12 @@ const RECIPES = [
   R("POLYMER",["polybutadiene","heat_s"],["vulc_br"],"硫黄による加硫（ブタジエンゴム）"),
   R("POLYMER",["sbr","heat_s"],["vulc_sbr"],"硫黄による加硫（SBR）"),
   R("POLYMER",["nbr","heat_s"],["vulc_nbr"],"硫黄による加硫（ニトリルゴム）"),
+  R("AROMATIC",["benzene","chlorine"],["chlorobenzene"],"ベンゼンの塩素化（クロロベンゼン）"),
+  R("AROMATIC",["chlorobenzene","chlorine","heat"],["tetrachlorobenzene"],"クロロベンゼンの多段塩素化（テトラクロロベンゼン）"),
+  R("AROMATIC",["tetrachlorobenzene","naoh"],["tcp"],"加水分解（2,4,5-トリクロロフェノール）"),
+  R("ALIPHATIC",["aceticacid","chlorine"],["chloroaceticacid"],"酢酸の塩素化（クロロ酢酸）"),
+  R("AROMATIC",["tcp","chloroaceticacid","naoh"],["t245"],"エーテル化（除草剤 2,4,5-T）"),
+  R("AROMATIC",["tcp","tcp","heat_hot"],["tcdd"],"TCPの過熱縮合（ダイオキシン類・危険な副生物）"),
   R("POLYMER",["acrylonitrile","polymerization"],["pan"],"アクリロニトリルの付加重合（PAN）"),
   R("POLYMER",["butadiene","acrylonitrile","polymerization"],["nbr"],"ブタジエンとアクリロニトリルの共重合（NBR）"),
   R("POLYMER",["acrylonitrile","butadiene","styrene","polymerization"],["abs"],"ABS樹脂の共重合"),
@@ -894,12 +936,36 @@ const MAIN_WEIGHTS = {ethylene:1.5,acetylene:1.5,benzene:2.5};
 const SUB_WEIGHTS = {water:2,oxygen:2.5,kmno4:2,polymerization:3,mercury_cat:1.5,phosphoric_cat:1.5};
 const UNLOCKED_WEIGHT=1, EXCHANGE_LIMIT=2;
 const MAX_FIELD=8, DRAW_MAIN_TARGET=6, DRAW_SUB_TARGET=10, RETREAT_MAIN_CAP=8, RETREAT_SUB_CAP=12;
-const CPU_LEVELS={
-  weak:{label:"弱い",deploy:1,chance:0.5,turnOffset:-2},
-  normal:{label:"普通",deploy:2,chance:1,turnOffset:0},
-  strong:{label:"強い",deploy:3,chance:1.5,turnOffset:2},
-  drk:{label:"Dr.K",deploy:4,chance:2.2,turnOffset:5,smart:true,pierce:0.6,minAtk:2,assist:true}
+const CPU_FAMS={
+  alc:{label:"アルコール系",ids:["methanol","ethanol","ethyleneglycol","cyclohexanol","allylalcohol","glycerol","naphthol","paminophenol","phenol"]},
+  acid:{label:"酸系",theme:"acid"},
+  ester:{label:"エステル系",ids:["methylformate","methylacetate","ethylacetate","methylsalicylate","aceticanhydride","vinylacetate"]},
+  halide:{label:"ハロゲン化物",ids:["bromoethane","bromocyclohexane","allylbromide","vinylchloride","chloroprene","chloromethane","methylchloride","bromine"]},
+  amine:{label:"アミン系",ids:["aniline","hmda","sulfanilamide","dimethylaniline","nicotinamide","hydroxypicoline","trimethylamine","picoline"]},
+  resin:{label:"樹脂原料",ids:["mma","styrene","vinylchloride","bisphenola","ethylene","propene","vinylacetate","acrylonitrile","formaldehyde","divinylbenzene"]},
+  acidresin:{label:"酸＋樹脂原料",union:["acid","resin"]},
+  all:{label:"全系統",all:true}
 };
+const CPU_LEVELS={
+  d1:{n:1,name:"見習い助手 ミドリ",hair:"#86efac",fam:"alc",dmg:5,favor:0.6,deploy:3,chance:0.9,turnOffset:-1,lowFirst:false,aware:true,shieldP:0.4,
+      hi:"よ、よろしくお願いします！",win:"やった…！ 先輩に勝てました！",lose:"さすがです！ 勉強になりました。"},
+  d2:{n:2,name:"学生 ヨシノ",hair:"#fdba74",fam:"acid",dmg:6,favor:0.6,deploy:3,chance:1.2,turnOffset:0,aware:true,shieldP:0.5,pierce:0.1,
+      hi:"酸の実験なら負けないよ。",win:"酸っぱい結果にならなかったね。",lose:"くやしい…次は勝つ！"},
+  d3:{n:3,name:"技官 ソウダ",hair:"#93c5fd",fam:"ester",dmg:7,favor:0.65,deploy:3,chance:1.7,turnOffset:2,aware:true,shieldP:0.6,pierce:0.25,synths:2,
+      hi:"手際には自信があります。",win:"手順どおりですね。",lose:"…見事な手際です。"},
+  d4:{n:4,name:"助教 ミナト",hair:"#5eead4",fam:"halide",dmg:8,favor:0.65,deploy:4,chance:2,turnOffset:3,aware:true,shieldP:0.7,pierce:0.35,synths:2,
+      hi:"盾を先に固めるのが、研究の基本ですよ。",win:"基本に忠実でしたね。",lose:"基本を超えてきましたか…。"},
+  d5:{n:5,name:"講師 クレハ",hair:"#f0abfc",fam:"amine",dmg:11,favor:0.7,deploy:4,chance:2.4,turnOffset:4,aware:true,shieldP:0.8,pierce:0.5,synths:2,
+      hi:"私の実験、貫けるかしら？",win:"盾の読みが甘かったわね。",lose:"あなた、なかなかやるじゃない。"},
+  d6:{n:6,name:"准教授 ライカ",hair:"#fca5a5",fam:"resin",dmg:12,favor:0.7,deploy:4,chance:2.6,turnOffset:5,aware:true,shieldP:0.9,pierce:0.6,synths:3,
+      hi:"盾を重ねて、削り切るわ。",win:"反撃の味はいかが？",lose:"…教授に挑む資格はあるようね。"},
+  d7:{n:7,name:"教授 ゲンドウ",hair:"#fcd34d",fam:"acidresin",dmg:13,favor:0.7,deploy:4,chance:2.6,turnOffset:6,smart:true,assist:true,pierce:0.7,minAtk:2,synths:2,start:4,
+      hi:"最短の道を知っているかね。",win:"まだ道半ばだ。",lose:"見事だ。Dr.Kに会う資格がある。"},
+  d8:{n:8,name:"Dr.K",hair:"#ff1744",fam:"all",dmg:10,favor:0,deploy:5,chance:3,turnOffset:8,smart:true,assist:true,pierce:0.85,minAtk:2,synths:3,start:3,
+      hi:"……始めようか。",win:"終わりだ。",lose:"…ほう。私が負けるとはな。"}
+};
+Object.values(CPU_LEVELS).forEach(c=>{ c.label=`${c.n}段 ${c.name}`; });
+Object.assign(CPU_LEVELS,{weak:CPU_LEVELS.d1,normal:CPU_LEVELS.d4,strong:CPU_LEVELS.d6,drk:CPU_LEVELS.d8}); /* 旧キー（とことん研究モード・互換用） */
 let difficulty="normal";
 /* ===== プロフィール（この端末のブラウザに保存） ===== */
 const PROF_KEY="organiclab51-profiles", LAST_KEY="organiclab51-last";
@@ -925,7 +991,30 @@ function trackDamage(){
   if(game.seenCpu!=null&&game.cpuHP<game.seenCpu){ const d=game.seenCpu-game.cpuHP; rec(s=>{ s.dmg+=d; }); }
   game.seenCpu=game.cpuHP;
 }
-const CPU_RATING={weak:700,normal:1000,strong:1300,drk:1700};
+const CPU_RATING={d1:650,d2:800,d3:950,d4:1100,d5:1250,d6:1400,d7:1550,d8:1800,weak:700,normal:1000,strong:1300,drk:1700};
+const TIER_KEY="organiclab51-cputier";
+function cpuTier(){
+  return 8;
+  let t=1; try{ t=Math.max(1,Math.min(8,+localStorage.getItem(TIER_KEY)||1)); }catch(e){}
+  const b=(typeof profile!=="undefined"&&profile&&profile.stats&&profile.stats.beat)||{};
+  for(let k=1;k<=8;k++) if(b["d"+k]>0) t=Math.max(t,Math.min(8,k+1));
+  const leg={weak:2,normal:4,strong:6,drk:8}; for(const k in leg) if(b[k]>0) t=Math.max(t,leg[k]);
+  return t;
+}
+function unlockTier(n){ try{ if(n>cpuTier()) localStorage.setItem(TIER_KEY,String(Math.min(8,n))); }catch(e){} }
+function cpuFamSet(cpu){
+  if(!cpu||!cpu.fam||cpu.fam==="all") return null;
+  if(cpu._set) return cpu._set;
+  const f=CPU_FAMS[cpu.fam], set=new Set();
+  const add=k=>{ const g=CPU_FAMS[k]; if(g.theme) (FX_THEME_IDS[g.theme]||[]).forEach(i=>set.add(i)); (g.ids||[]).forEach(i=>set.add(i)); (g.union||[]).forEach(add); };
+  add(cpu.fam); return cpu._set=set;
+}
+function cpuBuffOf(cpu,card){
+  if(!cpu||!cpu.dmg||!card) return 0;
+  if(cpu.fam==="all") return cpu.dmg;
+  const set=cpuFamSet(cpu); return set&&set.has(card.id)?cpu.dmg:0;
+}
+
 const RATE_K=32;
 function ratingTitle(r){ return r>=2000?"Dr.K級":r>=1800?"博士":r>=1600?"教授":r>=1400?"准教授":r>=1200?"主任研究員":r>=1000?"研究員":r>=800?"助手":"見習い"; }
 function calcRating(R,opp,win){
@@ -935,6 +1024,8 @@ function calcRating(R,opp,win){
   return d;
 }
 function recordResult(win){
+  if(game&&game.story) return;
+  { const m=/^d(\d)$/.exec(difficulty); if(win&&m&&!game.tutorial&&!(typeof net!=="undefined"&&net.active)) unlockTier(+m[1]+1); }
   if(!profile) return;
   const online=typeof net!=="undefined"&&net.active;
   const opp=online?(net.oppRating||1000):(CPU_RATING[difficulty]||1000);
@@ -959,7 +1050,7 @@ function codexCounts(){
 const ACHIEVEMENTS=[
   ["初めての合成",p=>p.synthTotal>=1],["合成10回",p=>p.synthTotal>=10],["合成50回",p=>p.synthTotal>=50],["合成200回",p=>p.synthTotal>=200],
   ["総ダメージ100",p=>p.dmg>=100],["総ダメージ500",p=>p.dmg>=500],["総ダメージ2000",p=>p.dmg>=2000],["総ダメージ10000",p=>p.dmg>=10000],
-  ["初勝利",p=>p.wins>=1],["Dr.Kに勝利",p=>(p.beat&&p.beat.drk)>0],["レート1200",p=>(p.ratingMax||0)>=1200],["レート1500",p=>(p.ratingMax||0)>=1500],["レート1800",p=>(p.ratingMax||0)>=1800],["10勝",p=>p.wins>=10],["研究記録300",p=>p.researchBest>=300],["研究記録1000",p=>p.researchBest>=1000],
+  ["初勝利",p=>p.wins>=1],["Dr.Kに勝利",p=>(p.beat&&(p.beat.drk||p.beat.d8))>0],["レート1200",p=>(p.ratingMax||0)>=1200],["レート1500",p=>(p.ratingMax||0)>=1500],["レート1800",p=>(p.ratingMax||0)>=1800],["10勝",p=>p.wins>=10],["研究記録300",p=>p.researchBest>=300],["研究記録1000",p=>p.researchBest>=1000],
   ["図鑑25%",()=>{const c=codexCounts();return c.found/c.total>=.25}],["図鑑50%",()=>{const c=codexCounts();return c.found/c.total>=.5}],
   ["図鑑75%",()=>{const c=codexCounts();return c.found/c.total>=.75}],["図鑑コンプリート",()=>{const c=codexCounts();return c.found>=c.total}],
   ["アミノ酸マスター",p=>COMPOUNDS.filter(c=>c.kind==="amino").every(c=>p.synth[c.id]>0)],
@@ -1038,7 +1129,14 @@ function restoreLast(){
   try{ const n=localStorage.getItem(LAST_KEY), p=n&&loadAllProfiles()[n]; if(p) profile=normProfile(p); }catch(e){}
   refreshProfUI();
 }
-function showHome(){ if(!tutGate("home")) return; clearFx(); toggleRecipeModal(false); $("home").style.display="flex"; }
+function renderCpuGrid(){
+  const g=$("cpuGrid"); if(!g) return; const tier=cpuTier(); g.innerHTML="";
+  for(let k=1;k<=8;k++){ const c=CPU_LEVELS["d"+k], ok=k<=tier, b=document.createElement("button");
+    b.className=k===8?"btn-drk wide":k<=2?"btn-green":k<=5?"btn-cyan":"btn-red"; if(k===1) b.id="btnWeak";
+    b.innerHTML=ok?`<b>${k}段 ${c.name}</b><br><small>${CPU_FAMS[c.fam].label} +${c.dmg}</small>`:`🔒 ${k}段<br><small>前の段位に勝つと解放</small>`;
+    b.disabled=!ok; if(ok) b.onclick=()=>startGame("d"+k); g.appendChild(b); }
+}
+function showHome(){ if(!tutGate("home")) return; storyCtx=null; $("home").classList.remove("prep"); clearFx(); renderCpuGrid(); toggleRecipeModal(false); $("home").style.display="flex"; }
 
 /* ===== 研究員（固有バフ） ===== */
 const RESEARCHERS=[
@@ -1046,7 +1144,7 @@ const RESEARCHERS=[
  {id:"yori",name:"織部 ヨリ",hair:"#a78bfa",fam:"fiber",label:"繊維系",dmg:5,lv:1,heal:0,uname:"張りの強さ",shr:1,shc:5,note:"繊維系高分子の盾：RANK+1・反撃+5"},
  {id:"shuga",name:"白砂 シュガ",hair:"#f1f5f9",fam:"sugar",label:"糖類",dmg:5,lv:0,heal:5,uname:"甘い蓄え"},
  {id:"pain",name:"彩 ペイン",hair:"#f43f5e",fam:"dye",label:"染料系",dmg:5,lv:1,heal:5,uname:"色彩の勢い"},
- {id:"fire",name:"火渡 ホムラ",hair:"#ef4444",fam:"flame",label:"炎系",dmg:5,lv:1,heal:0,uname:"高温の勢い"},
+ {id:"fire",name:"火渡 ホムラ",hair:"#ef4444",fam:"flame",label:"炎系",dmg:5,lv:1,heal:0,uname:"高温の勢い",stk:{per:3,max:15},note:"炎系で連続ターン攻撃するたびダメージ+3（最大+15）"},
  {id:"gomu",name:"弾 ゴム太",hair:"#38bdf8",fam:"rubber",label:"ゴム系",dmg:5,lv:2,heal:0,uname:"弾性限界",shr:2,shc:10,note:"ゴム系高分子の盾：RANK+2・反撃+10"},
  {id:"benze",name:"芳香 ベンゼ",hair:"#22d3ee",fam:"aroma",label:"芳香族",dmg:5,lv:0,heal:0,uname:"（固有なし）"},
  {id:"pharma",name:"薬師 ファルマ",hair:"#4ade80",fam:"medic",label:"医薬品",dmg:5,lv:0,heal:5,uname:"治療効果"},
@@ -1057,11 +1155,13 @@ const chrOf=id=>RESEARCHERS.find(r=>r.id===id)||null;
 const CHR_KEY="organiclab51-chr";
 let myChar=null;
 try{ const v=localStorage.getItem(CHR_KEY); if(v&&chrOf(v)) myChar=v; }catch(e){}
-function chrBuff(id,card){
+function chrBuff(id,card,stk){
   const r=chrOf(id), z={dmg:0,lv:0,heal:0,name:""};
   if(!r||!card) return z;
   const hit=r.card?card.id===r.card:fxThemeOf(card)===r.fam;
-  return hit?{dmg:r.dmg,lv:r.lv,heal:r.heal,name:r.name,hair:r.hair}:z;
+  if(!hit) return z;
+  const n=r.stk?Math.max(0,Math.min(Math.floor(r.stk.max/r.stk.per),stk|0)):0;
+  return {dmg:r.dmg+(r.stk?n*r.stk.per:0),lv:r.lv,heal:r.heal,name:r.name,hair:r.hair,streak:n};
 }
 function shieldBuff(chrId,card){
   const r=chrOf(chrId), z={rank:0,counter:0,name:""};
@@ -1074,7 +1174,7 @@ function polyEffectText(card){
   const b=(typeof game!=="undefined"&&game)?shieldBuff(game.chr,card):{name:""};
   return b.name?getPolymerEffectText(card.rank+b.rank,(card.counterDmg||0)+b.counter)+` ✨固有バフ`:getPolymerEffectText(card.rank,card.counterDmg);
 }
-function chrBuffText(b){ return b.name?`${b.name}の固有バフ：ダメージ+${b.dmg}${b.lv?`・有効Lv+${b.lv}`:""}${b.heal?`・HP+${b.heal}回復`:""}`:""; }
+function chrBuffText(b){ return b.name?`${b.name}の固有バフ${b.streak?`（連続${b.streak}ターン）`:""}：ダメージ+${b.dmg}${b.lv?`・有効Lv+${b.lv}`:""}${b.heal?`・HP+${b.heal}回復`:""}`:""; }
 function playChrFx(b){
   if(!b||!b.name) return;
   let box=$("fxTheme");
@@ -1087,7 +1187,7 @@ function playChrFx(b){
   add("cf-badge","",`🥼 ${b.name} ／ ${parts.join(" ・ ")}`);
   setTimeout(()=>made.forEach(e=>e.remove()),2100);
 }
-function chrDmgText(id,card){ const b=chrBuff(id,card); return `${getDamageByLevel(card.lv)}${b.dmg?`+${b.dmg}`:""} DMG`; }
+function chrDmgText(id,card){ const b=chrBuff(id,card,game.flStreak); return `${getDamageByLevel(card.lv)}${b.dmg?`+${b.dmg}`:""} DMG`; }
 function applyHeal(amount){ if(amount>0&&game.playerHP>0){ const h=Math.min(100,game.playerHP+amount)-game.playerHP; if(h>0){ game.playerHP+=h; showFx("damage",`HP +${h}`); addLog(`研究員の固有バフでHPが ${h} 回復した。`,"sys"); } } }
 function setChar(id){
   if(!tutGate("chr",id)) return;
@@ -1111,6 +1211,7 @@ function renderChars(){
 let researchMode=false;
 function startGame(level,research=false){
   if(!tutGate("start",level)) return;
+  if(!window._sb) storyCtx=null;
   difficulty=level; researchMode=research; tut._starting=true; initGame(); tut._starting=false;
   $("home").style.display="none"; window.scrollTo(0,0);
   if(tut.active) tutOnStart();
@@ -1151,11 +1252,20 @@ function drawForHand(){
   if(game.unlocked.length&&!game.mainHand.some(c=>c.fromUnlocked)) return drawUnlockedMain();
   return drawOneMain(game.unlocked);
 }
+// 試薬のドロー確率＝使われるレシピ数の平方根（NaOH/加熱/塩素などモード違いは基本試薬にまとめて数える）
+let _subW=null;
+function subWeights(){
+  if(_subW) return _subW;
+  const isC=id=>COMPOUNDS.some(c=>c.id===id), cnt={};
+  RECIPES.forEach(r=>{ new Set(r.in.filter(i=>!isC(i)).map(i=>i.startsWith("naoh_")?"naoh":(i==="heat_s"||i==="heat_hot"?"heat":(i==="chlorine"?"bromine":i)))).forEach(i=>{cnt[i]=(cnt[i]||0)+1}); });
+  _subW={}; REAGENTS.forEach(r=>{ _subW[r.id]=Math.sqrt(cnt[r.id]||1); });
+  return _subW;
+}
 function drawOneSub(exclude=[]){
   let pool=REAGENTS.filter(r=>!game.myReagents.includes(r.id));
   const fresh=pool.filter(r=>!exclude.includes(r.id));
   if(fresh.length) pool=fresh;
-  return createSubCard(weightedPick(pool,SUB_WEIGHTS));
+  return createSubCard(weightedPick(pool,subWeights()));
 }
 const myReagents=[];
 function createFixedCard(id){ return {...createSubCard(REAGENTS.find(r=>r.id===id)),fixed:true}; }
@@ -1186,6 +1296,8 @@ function getPolymerEffectText(rank,counterDmg){ return `無効:${rank===1?"Lv.1"
 function initGame(){
   if(tut.active&&!tut._starting){ tutNudge(); return; }
   game={research:researchMode,playerHP:100,cpuHP:researchMode?1e6:100,turn:1,over:false,mode:"normal",usedExchange:false,usedAttack:false,usedSynth:false,unlocked:[],playerField:[],mainHand:[],subHand:[],selectedFieldUids:[],selectedExchangeUids:[],cpuField:[],cpuHand:[],myReagents:[...myReagents]};
+  game.story=storyCtx?{...storyCtx}:null;
+  if(game.story&&game.story.act===1){ game.myReagents=game.story.kit.slice(); game.cpuHP=1e6; }
   game.seenCpu=game.cpuHP; game.chr=myChar;
   { const r=chrOf(myChar); $("chrLine").textContent=r?`🥼 ${r.name}`:""; }
   $("gameOverBox").style.display="none";
@@ -1199,6 +1311,7 @@ function initGame(){
   game.mainHand.push(createMainCard(COMPOUNDS.find(c=>c.id===alkane)));
   refillSub();
   for(let i=0;i<4;i++) game.cpuHand.push(drawOneMain());
+  if(CPU_LEVELS[difficulty].hi&&!tut._starting_) setTimeout(()=>{ if(!game.tutorial&&!game.research) addLog(`${CPU_LEVELS[difficulty].name}「${CPU_LEVELS[difficulty].hi}」`,"sys"); },0);
   addLog(`ORGANIC LAB ver.5.1 開始（CPU：${CPU_LEVELS[difficulty].label}）！加熱(HEAT)や重合(POLYMERIZATION)を駆使し、反撃シールドを持つ高分子を展開しよう！`,"sys");
   renderAll();
 }
@@ -1217,7 +1330,7 @@ function triggerShieldBannerFlash(msg){
 }
 
 function getEntityDisplay(id){
-  const c=NAOH_MODES.find(x=>x.id===id)||HEAT_MODES.find(x=>x.id===id)||COMPOUNDS.find(x=>x.id===id)||REAGENTS.find(x=>x.id===id);
+  const c=NAOH_MODES.find(x=>x.id===id)||HEAT_MODES.find(x=>x.id===id)||HAL_MODES.find(x=>x.id===id)||COMPOUNDS.find(x=>x.id===id)||REAGENTS.find(x=>x.id===id);
   return c?`${c.name}(${c.formula})`:id;
 }
 function recipeGroup(rec){
@@ -1246,15 +1359,16 @@ function renderRecipeTable(){
     const g=recipeGroup(rec);
     if(sel.value!=="ALL"&&g.key!==sel.value) return;
     const outObjs=rec.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean);
-    const inStr=rec.in.map(getEntityDisplay).join(" ＋ ");
+    const lk=recipeLocked(rec);
+    const inStr=rec.in.map(i=>storyLocked(i)?"？？？":getEntityDisplay(i)).join(" ＋ ");
     if(query){
-      const hay=`${rec.label} ${inStr} ${outObjs.map(o=>o.name).join(" ")}`.toLowerCase();
+      const hay=(lk?`？？？ ${inStr}`:`${rec.label} ${inStr} ${outObjs.map(o=>o.name).join(" ")}`).toLowerCase();
       if(!hay.includes(query)) return;
     }
     const outStr=outObjs.map(o=>o.kind==="polymer"
       ? `<span style="color:var(--poly-gold);font-weight:bold;">🛡️ ${o.name} [RANK ${o.rank} | ${getPolymerEffectText(o.rank,o.counterDmg)}]</span>`
       : `<span style="color:${lvColors[o.lv]||"#ffd166"};font-weight:bold;">${o.name} [Lv.${o.lv} / ${getDamageByLevel(o.lv)}DMG${o.kind==="amino"?` / アミノ酸CLASS ${o.cls}`:""}]</span>`).concat(rec.heal?[`✨${rec.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
-    rows.push({g,html:`<td style="white-space:nowrap;color:#93c5fd;">${catLabels[rec.cat]||rec.cat}</td><td>${rec.label}</td><td style="color:#dbeafe;">${inStr}</td><td>${outStr}</td>`});
+    rows.push({g,html:`<td style="white-space:nowrap;color:#93c5fd;">${catLabels[rec.cat]||rec.cat}</td><td>${lk?"？？？":rec.label}</td><td style="color:#dbeafe;">${inStr}</td><td>${lk?"<span style='color:#94a3b8'>？？？ [Lv.？]</span>":outStr}</td>`});
   });
   rows.sort((x,y)=>x.g.order-y.g.order);
   let last=null;
@@ -1288,6 +1402,161 @@ function arraysMatchSorted(a,b){
   return sa.every((v,i)=>v===sb[i]);
 }
 function getSelectedFieldCards(){ return game.selectedFieldUids.map(uid=>game.playerField.find(c=>c.uid===uid)).filter(Boolean); }
+
+const STORY_COL={"ミドリ":"#86efac","ヨシノ":"#fdba74","ソウダ":"#93c5fd","あなた":"#7dd3fc","Dr.K":"#ff1744","ナレーション":"#94a3b8","ライカ":"#fca5a5","ゲンドウ":"#fcd34d","ミナト":"#5eead4","クレハ":"#f0abfc","ルール":"#fcd34d","ノート":"#fcd34d"};
+const STORY_CH=[
+ {n:1,cpu:"d1",title:"第1章　実験準備室",target:"naphthol",kit:["water","phosphoric_cat","heat","sulfuric","naoh"],des:["naphthol","paminophenol","glycerol","phenol","cyclohexanol"],
+  intro:[["ナレーション","国立有機合成研究所「ORGANIC LAB」。最上階の所長・Dr.Kに会えるのは、7人の研究者に認められた者だけ。"],["ミドリ","あ、新人さんですか！ 私が最初の相手のミドリです。よ、よろしくお願いします！"],["ミドリ","まずは課題です。10ターン以内に『2-ナフトール』を作ってください。染料の大事な原料なんです！"],["ナレーション","ミッション支給：作業に必要な試薬が毎ターン補充されます。"]],
+  mClear:[["ミドリ","すごい…！ 本当に作っちゃった！"],["ミドリ","では勝負です！ ここからは特別ルール。指定の化合物でないと、ダメージが入りません！"]],
+  mFail:[["ミドリ","あっ、時間切れです…。もう一度やってみましょう！"]],
+  bWin:[["ミドリ","やった…負けちゃいました！ さすがです。"],["ミドリ","これ、所長の研究ノートの切れ端です。"],["ノート","「ノート1：すべての道は、ベンゼンから始まる」"],["あなた","所長の…ノート？"]]},
+ {n:2,cpu:"d2",title:"第2章　酸の試薬棚",target:"anthranilicacid",kit:["methylchloride_alcl3","kmno4","heat","ammonia","bromine","naoh"],des:["anthranilicacid","phthalicanhydride","aceticanhydride","salicylicacid","sulfanilicacid"],
+  intro:[["ヨシノ","1段のミドリに勝ったんだって？ 酸の実験なら、私は負けないよ。"],["ヨシノ","課題は『アントラニル酸』。10ターン以内に作ってみせて！"],["ナレーション","ミッション支給：作業に必要な試薬が毎ターン補充されます。"]],
+  mClear:[["ヨシノ","うそ、ほんとに作った…。やるじゃん。"],["ヨシノ","勝負は指定された酸のカードだけ有効。ほかのカードは、ただの飾りだよ！"]],
+  mFail:[["ヨシノ","時間切れ！ 酸っぱい結果だったね。もう一回やる？"]],
+  bWin:[["ヨシノ","うう、悔しい…。でも、いい勝負だった！"],["ヨシノ","酸は反応の鍵を開ける道具。ノートにもそう書いてあったよ。"],["ノート","「ノート2：酸は、反応の鍵を開ける」"]]},
+ {n:3,cpu:"d3",title:"第3章　器具洗浄室",target:"methylsalicylate",kit:["oxygen","naoh","sulfuric"],des:["ethylacetate","methylsalicylate","methylformate","methylacetate","aceticanhydride"],
+  intro:[["ソウダ","…ソウダだ。手際には自信がある。"],["ソウダ","課題は『サリチル酸メチル』。湿布の香りの物質だ。10ターン以内に頼む。"],["ナレーション","ミッション支給：作業に必要な試薬が毎ターン補充されます。"]],
+  mClear:[["ソウダ","…見事な手際だ。"],["ソウダ","次は勝負だ。エステル系の指定カードだけが有効になる。"]],
+  mFail:[["ソウダ","…時間切れだ。もう一度、手順を見直してくれ。"]],
+  bWin:[["ソウダ","…負けた。だが、いい手際だった。"],["ノート","「ノート3：同じ原料でも、加える試薬で道は分かれる」"]]}
+];
+STORY_CH.push(
+ {n:4,cpu:"d4",title:"第4章　第2研究室",target:"tcp",kit:["bromine","heat","naoh"],des:["tcp","chloroaceticacid","tetrachlorobenzene","chlorobenzene","bromocyclohexane"],
+  intro:[["ミナト","助教のミナトです。盾を先に固めるのが、研究の基本ですよ。"],["ミナト","課題は『2,4,5-トリクロロフェノール』。塩素を重ねていく道のりです。10ターンで頼みます。"],["ナレーション","ミッション支給：臭素カードは「ハロゲンの種類」で塩素に切り替えられます。"]],
+  mClear:[["ミナト","お見事です。塩素の扱いに慣れていますね。"],["ミナト","勝負は塩素系の指定カードだけ有効です。盾の準備も忘れずに！"]],
+  mFail:[["ミナト","時間切れですね。塩素を重ねる順番を見直してみましょう。"]],
+  bWin:[["ミナト","負けました。盾の使い方、見事でした。"],["ミナト","このトリクロロフェノール、便利な原料なんですが、扱いを誤ると…いえ、続きはDr.Kに聞いてください。"],["ノート","「ノート4：危険は、道の途中に潜んでいる」"]]},
+ {n:5,cpu:"d5",title:"第5章　分析室",target:"nicotinamide",kit:["oxygen","water","ozone","ammonia","kmno4"],des:["nicotinamide","hmda","sulfanilamide","hydroxypicoline","dimethylaniline"],
+  intro:[["クレハ","講師のクレハよ。ここから先は、貫通を使いこなせないと厳しいわ。"],["クレハ","課題は『ニコチンアミド』。ビタミンB₃よ。10ターンで作ってみなさい。"],["ナレーション","ミッション支給：作業に必要な試薬が毎ターン補充されます。"]],
+  mClear:[["クレハ","やるじゃない。じゃあ、実戦ね。"],["クレハ","アミン系の指定カードだけが有効。盾を読み切れるかしら？"]],
+  mFail:[["クレハ","時間切れよ。もう一度やりなさい。"]],
+  bWin:[["クレハ","…負けたわ。あなた、なかなかやるじゃない。"],["クレハ","あの人は、負けた者にしか本当のことを言わないの。覚えておいて。"],["ノート","「ノート5：ルートは1本ではない。最後に選ぶのは、君だ」"]]}
+);
+STORY_CH.push(
+ {n:6,cpu:"d6",title:"第6章　重合プラント",target:"bisphenola",kit:["oxygen","sulfuric"],des:["bisphenola","mma","formaldehyde","styrene","acrylonitrile"],
+  intro:[["ライカ","准教授のライカよ。盾を重ねて、削り切るのが私のやり方。"],["ライカ","課題は『ビスフェノールA』。プラスチックの基本中の基本よ。10ターンで作りなさい。"],["ナレーション","ミッション支給：作業に必要な試薬が毎ターン補充されます。フェノールは2つ必要です。"]],
+  mClear:[["ライカ","合格よ。フェノールを2つ使うのが肝なのよね。"],["ライカ","勝負よ。樹脂の原料になるカードだけが有効。"]],
+  mFail:[["ライカ","時間切れ。段取りが悪いわね。もう一度やりなさい。"]],
+  bWin:[["ライカ","…負けたわ。昔、Dr.Kとも同じ勝負をしたのよ。"],["ライカ","あの人は私の旧友。ノートの6枚目を渡しておくわ。"],["ノート","「ノート6：便利な道ほど、使い方を間違えやすい」"]]},
+ {n:7,cpu:"d7",title:"第7章　教授室",target:"alkyd",kit:["methylchloride_alcl3","kmno4","heat","bromine","water","polymerization"],des:["anthranilicacid","bisphenola","phthalicanhydride","mma","sulfanilicacid"],
+  intro:[["ゲンドウ","教授のゲンドウだ。Dr.Kの元師匠でもある。"],["ゲンドウ","課題は『アルキド樹脂』。塗料に使われる、ランク8の高分子だ。最短の道を知っているかね。10ターンで作りたまえ。"],["ナレーション","ミッション支給：作業に必要な試薬が毎ターン補充されます。臭素カードは「ハロゲンの種類」で選べます。"]],
+  mClear:[["ゲンドウ","見事だ。最短の道を知っているようだな。"],["ゲンドウ","次は勝負だ。酸と樹脂の指定カードだけが有効になる。"]],
+  mFail:[["ゲンドウ","時間切れだ。道のりを組み直したまえ。"]],
+  bWin:[["ゲンドウ","見事だ。Dr.Kに会う資格がある。"],["ゲンドウ","最後に一つだけ教えよう。同じ道の途中から、便利にも危険にも変わる分岐がある。"],["ノート","「ノート7：同じ道でも、最後の一手で運命は分かれる」"]]},
+ {n:8,cpu:"d8",title:"第8章　最上階の実験室",target:"t245",alt:["tcdd"],kit:["bromine","heat","naoh","oxygen","water","tollens"],des:["t245","tcdd","tcp","chloroaceticacid","tetrachlorobenzene"],
+  intro:[["ナレーション","最上階。扉の向こうに、白衣の人物が立っていた。"],["Dr.K","よく来た。七つのノートは読んだかね。"],["Dr.K","あれは、ある原料への道のりだ。トリクロロフェノール。便利な原料だ。"],["Dr.K","最後の課題だ。便利な除草剤『2,4,5-T』か、危険なダイオキシン類。10ターン以内に、どちらかを作りたまえ。"],["あなた","…どちらを作ってもいいのか？"],["Dr.K","どちらでもいい。選ぶのは君だ。"],["ナレーション","ミッション支給：臭素カードは「塩素」に、加熱カードは「過熱」に切り替えられます。"]],
+  mClear:[["Dr.K","…そうか。"]],
+  mClearBy:{t245:[["Dr.K","便利な道を選んだか。それも、一つの答えだ。"]],tcdd:[["Dr.K","危険な道を選んだか。…それを知る者は、少ない。"]]},
+  mFail:[["Dr.K","時間切れだ。もう一度、道を選びなおしたまえ。"]],
+  bWin:[["Dr.K","…完敗だ。"],["Dr.K","私が教えたかったのは、ルートは1本ではないということだ。"]],
+  endBy:{t245:[["Dr.K","君は便利な道を選んだ。その手で、正しく使える者になりなさい。"],["ナレーション","研究員の称号が与えられた。ORGANIC LAB 〜 FIN 〜"]],
+         tcdd:[["Dr.K","君は危険な道を選んだ。だが、それを知ったうえで制御できる者こそ、本物の研究者だ。"],["ナレーション","研究員の称号が与えられた。ORGANIC LAB 〜 FIN 〜"]]}}
+);
+let storyCtx=null;
+const targetsOf=ch=>[ch.target].concat(ch.alt||[]);
+const targetText=ch=>targetsOf(ch).map(id=>cmpName(id)).join("か");
+function storyChoice(){ return storyLoad().choice||""; }
+const cmpName=id=>(COMPOUNDS.find(c=>c.id===id)||{}).name||id;
+function storyDialog(lines,done,opts){
+  const el=$("storyDlg"), sp=$("sdSpeaker"), tx=$("sdText"), ft=$("sdFoot"), box=$("sdBox");
+  let i=0; el.classList.add("open"); ft.innerHTML="";
+  const finish=()=>{
+    if(opts){
+      ft.innerHTML=""; opts.forEach(([label,fn])=>{ const b=document.createElement("button"); b.className="btn-amber"; b.textContent=label; b.onclick=e=>{ e.stopPropagation(); el.classList.remove("open"); fn(); }; ft.appendChild(b); });
+      box.onclick=null; return;
+    }
+    el.classList.remove("open"); if(done) done();
+  };
+  const show=()=>{
+    if(i>=lines.length){ finish(); return; }
+    const [who,text]=lines[i++];
+    sp.textContent=who; sp.style.color=STORY_COL[who]||"#e2e8f0"; tx.textContent=text;
+    ft.innerHTML='<span style="color:#64748b;font-size:12px">タップで次へ ▶</span>';
+  };
+  box.onclick=show; show();
+}
+function storyStatusText(){ const c=storyClear(); return c>=3?"第3章までクリア（試作版：4章以降は準備中）":(c>0?`第${c}章までクリア`:"まだ始めていません"); }
+function openStoryMenu(){
+  const clear=storyClear(), list=$("storyList"); list.innerHTML="";
+  for(let n=1;n<=8;n++){
+    const ch=STORY_CH[n-1], row=document.createElement("div"); row.className="story-row";
+    if(ch){
+      const ok=n<=clear+1;
+      const md=storyMissionDone(n);
+      row.innerHTML=`<div><b>${ch.title}</b>${n<=clear?" ✅":""}<small>${ok?`幕1${md?"✅":""}：${targetText(ch)}を${ch.limit||10}ターンで合成 ／ 幕2：${CPU_LEVELS[ch.cpu].name}と対戦`:"前の章をクリアすると挑戦できます"}</small></div>`;
+      const box=document.createElement("div"); box.style.display="flex"; box.style.gap="6px";
+      const cont=ok&&md&&n>clear;
+      const b=document.createElement("button"); b.className="btn-amber btn-sm"; b.textContent=ok?(n<=clear?"もう一度":(cont?"幕2へ":"挑戦")):"🔒"; b.disabled=!ok;
+      if(ok) b.onclick=()=>{ closeStoryMenu(); storyStart(n); };
+      box.appendChild(b);
+      if(cont){ const b2=document.createElement("button"); b2.className="btn-sm"; b2.textContent="幕1から"; b2.onclick=()=>{ closeStoryMenu(); storyStart(n,true); }; box.appendChild(b2); }
+      row.appendChild(box);
+    } else {
+      row.innerHTML=`<div><b>第${n}章</b><small>準備中…</small></div><span>🔒</span>`;
+    }
+    list.appendChild(row);
+  }
+  $("storyModal").classList.add("open");
+}
+function closeStoryMenu(){ $("storyModal").classList.remove("open"); }
+function storyStart(n,fromAct1){
+  const ch=STORY_CH[n-1];
+  if(!fromAct1&&storyMissionDone(n)&&n>storyClear()){ storyDialog([["ナレーション",`幕1（${targetText(ch)}の合成）はクリア済み。幕2から再開します。`]].concat(ch.mClear.slice(-1)),()=>storyPrep(n)); return; }
+  storyDialog(ch.intro,()=>storyBegin(n,1));
+}
+function storyPrep(n){
+  const ch=STORY_CH[n-1];
+  $("prepNote").textContent=`${ch.title} 幕2：${CPU_LEVELS[ch.cpu].name}との対戦。マイ試薬（2つまで）と研究員を選んで出撃しよう。指定化合物：${ch.des.map(cmpName).join("・")}`;
+  $("btnSortie").onclick=()=>{ $("home").classList.remove("prep"); storyBegin(n,2); };
+  $("btnPrepBack").onclick=()=>{ $("home").classList.remove("prep"); showHome(); openStoryMenu(); };
+  renderMyReagents(); renderChars();
+  $("home").classList.add("prep"); $("home").style.display="flex"; window.scrollTo(0,0);
+}
+function storyBegin(n,act){
+  const ch=STORY_CH[n-1];
+  storyCtx=act===1?{ch:n,act:1,target:ch.target,alt:ch.alt||[],kit:ch.kit,limit:ch.limit||10}:{ch:n,act:2,des:ch.des};
+  window._sb=true; startGame(ch.cpu,false); window._sb=false;
+}
+function storyMissionClear(){
+  const n=game.story.ch, ch=STORY_CH[n-1]; game.over=true; storySetMission(n);
+  if(n===8){ const o=storyLoad(); o.choice=game.story.made; storySave(o); }
+  const names=ch.des.map(cmpName).join("・");
+  storyDialog(ch.mClear.concat((ch.mClearBy&&ch.mClearBy[game.story.made])||[],[["ルール",`指定化合物：${names}。指定化合物はダメージ+10、盾を3レベル上まで貫通。それ以外ではダメージが入らない。`]]),()=>storyPrep(n));
+}
+function storyMissionFail(){
+  const n=game.story.ch, ch=STORY_CH[n-1]; game.over=true;
+  storyDialog(ch.mFail,null,[["もう一度挑戦",()=>storyBegin(n,1)],["ストーリーに戻る",()=>{ showHome(); openStoryMenu(); }]]);
+}
+function storyBattleWin(){
+  const n=game.story.ch, ch=STORY_CH[n-1];
+  storySetClear(n);
+  const un=Object.keys(STORY_LOCK).filter(id=>STORY_LOCK[id]===n).map(cmpName);
+  storyDialog(ch.bWin.concat((ch.endBy&&ch.endBy[storyChoice()])||[],un.length?[["ナレーション",`ノートの余白に、新しいレシピが浮かび上がった。レシピ帳に『${un.join("』『")}』が追加された。`]]:[],[["ナレーション",`第${n}章クリア！`]]),()=>{ $("gameOverBox").style.display="none"; showHome(); openStoryMenu(); });
+}
+function storyBattleLose(){
+  const n=game.story.ch;
+  storyDialog([["ナレーション","敗北…。作戦を練り直そう。"]],null,[["もう一度（幕2から）",()=>storyBegin(n,2)],["ストーリーに戻る",()=>{ $("gameOverBox").style.display="none"; showHome(); openStoryMenu(); }]]);
+}
+function updateStoryBar(){
+  const el=$("storyBar"); if(!el) return;
+  const st=game&&game.story;
+  if(!st){ el.style.display="none"; return; }
+  el.style.display="block";
+  if(st.act===1) el.textContent=`🎯 ミッション：「${targetText({target:st.target,alt:st.alt})}」を作れ！（残り${Math.max(0,st.limit-game.turn+1)}ターン／試薬は毎ターン支給）`;
+  else el.textContent=`⭐ 指定化合物：${st.des.map(cmpName).join("・")}　［ダメージ+10・盾を3レベル上まで貫通／それ以外はダメージ0］`;
+}
+
+const STORY_LOCK={chlorobenzene:3,tetrachlorobenzene:4,tcp:4,chloroaceticacid:4,t245:8,tcdd:8};
+const STORY_KEY="organiclab51-story";
+function storyLoad(){ try{ return JSON.parse(localStorage.getItem(STORY_KEY)||"{}")||{}; }catch(e){ return {}; } }
+function storySave(o){ try{ localStorage.setItem(STORY_KEY,JSON.stringify(o)); }catch(e){} }
+function storyClear(){ return Math.max(0,Math.min(8,+storyLoad().clear||0)); }
+function storySetClear(n){ const o=storyLoad(); if(n>(+o.clear||0)){ o.clear=n; storySave(o); } }
+function storyMissionDone(n){ return !!(storyLoad().m||{})[n]; }
+function storySetMission(n){ const o=storyLoad(); o.m=o.m||{}; o.m[n]=1; storySave(o); }
+const storyLocked = id => STORY_LOCK[id]!==undefined && storyClear()<STORY_LOCK[id] && !(storyCtx&&storyCtx.ch>=STORY_LOCK[id]);
+function recipeLocked(r){ return r.in.concat(r.out).some(storyLocked); }
 function findMatchingRecipe(){
   const found=matchingRecipes();
   return found.find(r=>r.out[0]===game.productChoice)||found[0]||null;
@@ -1296,7 +1565,7 @@ function matchingRecipes(){
   const sel=getSelectedFieldCards();
   if(sel.length<2||sel.length>4) return [];
   const ids=sel.map(c=>c.mode||c.id);
-  return RECIPES.filter(r=>arraysMatchSorted(ids,r.in));
+  return RECIPES.filter(r=>!recipeLocked(r)&&arraysMatchSorted(ids,r.in));
 }
 
 let fxQueue=[], fxTimer=null;
@@ -1318,7 +1587,7 @@ const FX_THEME_IDS={
   sugar:["sorbose","ketogulonicacid","glycolaldehyde","alpha_glucose","beta_glucose","fructose","galactose","gluconicacid","sorbitol","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"],
   fiber:["nylon3","silk","nylon66","nylon6","vinylon","aramid","pet","pan","acetylcellulose","polyvinylalcohol","hmda","adipicacid","hexanediimine","hexanedial","caprolactam","terephthalicacid","acrylonitrile"],
   rubber:["butadiene","isoprene","chloroprene","polyisoprene","polybutadiene","sbr","nbr","neoprene","vulc_ir","vulc_br","vulc_sbr","vulc_nbr"],
-  flame:["combustion","methane","ethane","propane","methanol","ethanol","diethylether"],
+  flame:["combustion","methane","ethane","propane","methanol","ethanol","diethylether","acetylene","ethyleneoxide","cyclohexane","acetaldehyde","acetone","methylformate","methylacetate","ethylacetate","cyclohexanone"],
   acid:["formicacid","aceticacid","benzoicacid","salicylicacid","lacticacid","acrylicacid","phthalicacid","sulfanilicacid","benzenesulfonicacid","anthranilicacid","maleicanhydride","phthalicanhydride","aceticanhydride"],
   resin:["alkyd","pmma","polycarbonate","phenolresin","urearesin","abs","pvc","polystyrene","polyethylene","polypropylene","polyvinylacetate","pla","crosslinkedps","pssa","cation_resin","anion_resin","chloromethylps","sap","polyacrylicacid"],
   medic:["ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","acetylsalicylicacid","acetaminophen","sulfanilamide","methylsalicylate","paminophenol"],
@@ -1465,6 +1734,10 @@ function setHeatMode(mode){
   getSelectedFieldCards().filter(c=>c.id==="heat").forEach(c=>{ c.mode=mode; });
   renderAll();
 }
+function setHalMode(mode){
+  getSelectedFieldCards().filter(c=>c.id==="bromine").forEach(c=>{ c.mode=mode; });
+  renderAll();
+}
 function setNaohMode(mode){
   getSelectedFieldCards().filter(c=>c.id==="naoh").forEach(c=>{ c.mode=mode; });
   renderAll();
@@ -1490,6 +1763,8 @@ function executeSynthesize(){
   });
   recordSynth(outs);
   addLog(`反応成功：${recipe.label} → ${names.join(" ＋ ")} を合成！`,"synth");
+  const mt=game.story&&game.story.act===1&&outs.find(o=>o.id===game.story.target||game.story.alt.includes(o.id));
+  if(mt){ game.story.made=mt.id; renderAll(); showFx("counter","🎯 ミッション達成！"); setTimeout(storyMissionClear,700); game.over=true; return; }
   if(recipe.heal&&game.research){
     addLog(recipe.keep?`${recipe.heal}を合成した。`:`${recipe.heal}が生成してすぐに吸収・消失した。`,"synth");
   } else if(recipe.heal){
@@ -1514,25 +1789,44 @@ function getAttackPlan(sel){
   }
   return null;
 }
+// 2,4,5-T：相手の場の最高Lv／ランクのカードを1枚消す（同値なら高分子を優先）
+function weedKill(field){
+  let best=-1,idx=-1;
+  field.forEach((c,i)=>{
+    if(c.category!=="main"||(c.kind!=="polymer"&&c.kind!=="molecule"&&c.kind!=="amino")) return;
+    const v=c.kind==="polymer"?(c.rank||0):(c.lv||0);
+    if(v>best||(v===best&&c.kind==="polymer"&&field[idx].kind!=="polymer")){ best=v; idx=i; }
+  });
+  return idx<0?null:field.splice(idx,1)[0];
+}
 function executeAttack(){
   if(!tutGate("attack")) return;
   const plan=getAttackPlan(getSelectedFieldCards());
   if(!plan) return;
   const a=plan.attacker, sup=plan.support;
-  const cbf=chrBuff(game.chr,a);
+  const cbf=chrBuff(game.chr,a,game.flStreak);
   a.effLv=a.lv+plan.bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf;
   if(sup) a.supName=sup.name;
+  if(cbf.name&&chrOf(game.chr).stk) game.flThis=true;
+  const sd=!!(game.story&&game.story.act===2), des=sd&&game.story.des.includes(a.id);
+  a.storyDes=des;
   game.usedAttack=true;
   notifyAttack("あなた",a);
   game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
   game.selectedFieldUids=[];
+  if(a.id==="t245"){
+    const k=weedKill(game.cpuField);
+    if(k){ showFx("attack",`🌾 枯葉剤！ ${k.name}を枯らした`); addLog(`🌾 ${a.name}が相手の場の最高カード ${k.name} (${k.kind==="polymer"?"RANK "+k.rank:"Lv."+k.lv}) を枯らして消した！`,"dmg"); }
+    else addLog(`🌾 ${a.name}を散布したが、相手の場には枯らせるカードがなかった。`,"sys");
+  }
   const blocked=resolveAttackWithPolymerDefense(a,game.cpuField,"PLAYER",game.playerField,{atk:game.chr}).blocked;
   game.cpuField=removePolymers(game.cpuField,"CPU");
   if(!blocked){
-    const dmg=getDamageByLevel(a.lv)+cbf.dmg;
+    const dmg=sd?(des?getDamageByLevel(a.lv)+cbf.dmg+10:0):getDamageByLevel(a.lv)+cbf.dmg;
     game.cpuHP=Math.max(0,game.cpuHP-dmg);
-    showFx("damage",`CPUに -${dmg}`);
-    addLog(`攻撃：${a.name} (Lv.${a.lv}) でCPUに ${dmg} ダメージ！${cbf.dmg?`（バフ+${cbf.dmg}込み）`:""}`,"dmg");
+    showFx("damage",dmg?`CPUに -${dmg}`:"指定化合物ではない…ダメージ0");
+    addLog(sd&&!des?`攻撃：${a.name} は指定化合物ではないため、ダメージが入らない！`:`攻撃：${a.name} (Lv.${a.lv}) でCPUに ${dmg} ダメージ！${cbf.dmg?`（バフ+${cbf.dmg}込み）`:""}${des?"（指定化合物+10・盾3レベル上まで貫通）":""}`,"dmg");
+    if(a.id==="tcdd"){ game.cpuDot=2; addLog("☠️ ダイオキシンの余韻：相手は次の2ターン、ターン開始時に5ダメージ。","dmg"); }
     checkVictoryState();
   }
   if(!game.over) applyHeal(cbf.heal);
@@ -1640,6 +1934,8 @@ function closePicker(){ game.pick=null; $("pickModal").classList.remove("open");
 function endTurn(){
   if(!tutGate("end")) return;
   if(game.over) return;
+  if(game.story&&game.story.act===1&&game.turn>=game.story.limit){ storyMissionFail(); return; }
+  game.flStreak=game.flThis?(game.flStreak||0)+1:0; game.flThis=false;
   game.mode="normal";
   game.selectedFieldUids=[];
   game.selectedExchangeUids=[];
@@ -1659,6 +1955,14 @@ function endTurn(){
 }
 function runCpuTurn(){
   if(game.tutorial){ tutCpuTurn(); return; }
+  if(game.story&&game.story.act===1) return;
+  if((game.cpuDot|0)>0){
+    game.cpuDot--;
+    game.cpuHP=Math.max(0,game.cpuHP-5);
+    showFx("damage","☠️ 余韻 CPUに -5"); addLog("☠️ ダイオキシンの余韻でCPUに 5 ダメージ！","dmg");
+    checkVictoryState();
+    if(game.over) return;
+  }
   while(game.cpuHand.length<4) game.cpuHand.push(drawOneMain());
   const cpu=CPU_LEVELS[difficulty], t=game.turn+cpu.turnOffset;
   let deployed=0;
@@ -1674,7 +1978,7 @@ function runCpuTurn(){
   if(mols.length>=1){
     const lv1s=mols.filter(c=>c.lv===1), lv2s=mols.filter(c=>c.lv===2), lv3s=mols.filter(c=>c.lv===3), lv4s=mols.filter(c=>c.lv===4);
     const synth=(used,lv,msg,type)=>{
-      const x=pickMoleculeByLv(lv,cpu.smart?cpu.pierce:0);
+      const x=pickMoleculeByLv(lv,cpu.pierce||0);
       if(!x) return;
       used.forEach(u=>removeOneByLv(game.cpuField,u));
       game.cpuField.push(createMainCard(x,true));
@@ -1696,7 +2000,7 @@ function runCpuTurn(){
         game.cpuRoute=0;
       }
       addLog("CPUが合成を実行！ 生成物は不明。","sys");
-    } else if(!cpu.smart&&polys.length===0&&lv1s.length>=1&&Math.random()<0.38*cpu.chance){
+    } else if(!cpu.smart&&polys.length===0&&lv1s.length>=1&&Math.random()<(cpu.shieldP||0.38)*cpu.chance){
       removeOneByLv(game.cpuField,1);
       let rank=1;
       if(cpu.smart){ rank=t>=15?8:t>=13?7:t>=11?6:t>=8?5:t>=6?4:t>=4?3:2; }
@@ -1739,10 +2043,11 @@ function cpuAttackOnce(a){
   const blocked=resolveAttackWithPolymerDefense(a,game.playerField,"CPU",game.cpuField,{def:game.chr}).blocked;
   game.playerField=removePolymers(game.playerField,"プレイヤー");
   if(!blocked){
-    const dmg=getDamageByLevel(a.lv);
+    const cp=CPU_LEVELS[difficulty], bf=cpuBuffOf(cp,a), dmg=getDamageByLevel(a.lv)+bf;
     game.playerHP=Math.max(0,game.playerHP-dmg);
     showFx("damage",`あなたに -${dmg}`);
-    addLog(`CPUの ${a.name} (Lv.${a.lv}) が攻撃！ プレイヤーに ${dmg} ダメージ！`,"dmg");
+    addLog(`CPUの ${a.name} (Lv.${a.lv}) が攻撃！ プレイヤーに ${dmg} ダメージ！${bf?`（${cp.name}の得意系統+${bf}）`:""}`,"dmg");
+    if(bf&&!game.tutorial) setTimeout(()=>playChrFx({name:cp.name,hair:cp.hair,dmg:bf,lv:0,heal:0}),160);
     checkVictoryState();
   }
   game.cpuField=game.cpuField.filter(c=>c.uid!==a.uid);
@@ -1750,7 +2055,8 @@ function cpuAttackOnce(a){
 function cpuAttackPhase(cpu){
   const mols=()=>game.cpuField.filter(c=>c.kind==="molecule");
   if(!cpu.smart){
-    const attackers=mols().sort((a,b)=>difficulty==="weak"?a.lv-b.lv:b.lv-a.lv);
+    let attackers=mols().sort((a,b)=>cpu.lowFirst?a.lv-b.lv:b.lv-a.lv);
+    if(cpu.aware){ const op=attackers.filter(a=>!cpuWouldBlock(a)); if(op.length) attackers=op; }
     if(attackers.length&&!game.over) cpuAttackOnce(attackers[0]);
     return;
   }
@@ -1759,18 +2065,18 @@ function cpuAttackPhase(cpu){
   if(!pool.length||game.over) return;
   const open=pool.filter(a=>!cpuWouldBlock(a)).sort((a,b)=>b.lv-a.lv);
   const lethal=open.some(a=>getDamageByLevel(a.lv)>=game.playerHP);
-  if(game.turn<4&&!lethal) return;
+  if(game.turn<(cpu.start||4)&&!lethal) return;
   const big=open.filter(a=>a.lv>=5);
-  if(lethal){ cpuAttackOnce(open[0]); return; }
-  if(big.length>=2){
+  const bigOK=game.cpuBigTurn!==game.turn-1; // 大攻撃（Lv5以上）は2ターン連続で行わない
+  if(lethal){ if(open[0].lv>=5) game.cpuBigTurn=game.turn; cpuAttackOnce(open[0]); return; }
+  if(big.length>=2&&bigOK){
+    game.cpuBigTurn=game.turn;
     cpuAttackOnce(big[0]);
     if(game.over) return;
-    const next=mols().filter(a=>a.lv>=5&&!cpuWouldBlock(a)).sort((a,b)=>b.lv-a.lv)[0];
-    if(next){ addLog("Dr.Kの連撃！","dmg"); cpuAttackOnce(next); }
     return;
   }
   const small=open.filter(a=>a.lv<5&&a.lv>=cpu.minAtk);
-  if(!big.length&&small.length){ cpuAttackOnce(small[0]); return; }
+  if((!big.length||!bigOK)&&small.length){ cpuAttackOnce(small[0]); return; }
   if(!open.length&&Math.random()<0.6){
     // 全て防がれるなら、最弱のカードでシールドを削る
     cpuAttackOnce(pool.sort((a,b)=>a.lv-b.lv)[0]);
@@ -1781,7 +2087,9 @@ function removeOneByLv(arr,lv){
   if(idx!==-1) arr.splice(idx,1);
 }
 function pickMoleculeByLv(lv,pierceChance=0){
-  let pool=COMPOUNDS.filter(c=>c.kind==="molecule"&&c.lv===lv&&!isPiercing(c));
+  let pool=COMPOUNDS.filter(c=>c.kind==="molecule"&&c.lv===lv&&!isPiercing(c)&&!storyLocked(c.id)&&STORY_LOCK[c.id]===undefined);
+  { const cp=CPU_LEVELS[difficulty], fs=cpuFamSet(cp);
+    if(fs&&Math.random()<(cp.favor||0)){ const fp=pool.filter(c=>fs.has(c.id)); if(fp.length) pool=fp; } }
   const pierce=COMPOUNDS.filter(c=>c.kind==="molecule"&&c.lv===lv&&isPiercing(c));
   if(pierce.length&&Math.random()<pierceChance) pool=pierce;
   return pool[Math.floor(Math.random()*pool.length)];
@@ -1806,6 +2114,7 @@ function finishResearch(){
   renderAll();
   recordResearch(dealt);
 }
+function cpuSay(k){ const c=CPU_LEVELS[difficulty]; if(c&&c[k]&&!game.tutorial&&!(typeof net!=="undefined"&&net.active)) addLog(`${c.name}「${c[k]}」`,"sys"); }
 function checkVictoryState(){
   if(game.over||game.research) return;
   const box=$("gameOverBox"), title=$("gameOverTitle"), msg=$("gameOverMsg");
@@ -1814,14 +2123,14 @@ function checkVictoryState(){
     title.textContent="DEFEAT — 研究敗北";
     msg.textContent=`Turn ${game.turn} でHPが0になりました。高分子カウンターシールドを活用して再挑戦しよう！`;
     box.style.display="block";
-    addLog("敗北……CPUラボに制圧された。","dmg");
+    addLog("敗北……CPUラボに制圧された。","dmg"); cpuSay("win"); if(game.story&&game.story.act===2) setTimeout(storyBattleLose,900);
     recordResult(false);
   } else if(game.cpuHP<=0){
     game.over=true;
     title.textContent="VICTORY — CPU撃破！";
     msg.textContent=`Turn ${game.turn} でCPUのHPを0にしました！有機合成＆高分子カウンター防衛の完全勝利です！`;
     box.style.display="block";
-    addLog("勝利！ CPUラボを完全制圧した！","win");
+    addLog("勝利！ CPUラボを完全制圧した！","win"); cpuSay("lose"); if(game.story&&game.story.act===2) setTimeout(storyBattleWin,900);
     recordResult(true);
   }
 }
@@ -1849,7 +2158,7 @@ const TUT=[
   hl:()=>tq('#rsGrid [data-rsid="dyna"]'), done:()=>myChar==="dyna", allow:{chr:["dyna"]}},
  {title:"③ 相手の強さを選ぶ",
   t:"対戦するCPUの強さを選びます。まずは<b>弱い</b>を押して、ゲームを始めましょう。",
-  hl:()=>tGone("btnWeak"), done:()=>!!tut.gameStarted, allow:{start:["weak"]}},
+  hl:()=>tGone("btnWeak"), done:()=>!!tut.gameStarted, allow:{start:["d1"]}},
  {title:"④ 化合物を場に出す",
   t:"ここが対戦画面です。HPは両者100で、先に相手のHPを0にしたほうの勝ち。<br>まずメイン手札の<b>ベンゼン</b>をタップして場に出しましょう。",
   hl:()=>tMain("benzene"), done:()=>tHas("benzene"), allow:{deploy:["benzene"]}},
@@ -2078,7 +2387,7 @@ const MOLS={
    m.p("m9","c9",90,null);m.p("m13","c13",90,null);
    m.b("r1","me");m.b("r3","g1");m.b("r3","g2");m.b("r2","c7");m.b("c7","c8",2);m.b("c8","c9");m.b("c9","c10",2);m.b("c10","c11");m.b("c11","c12",2);m.b("c12","c13");m.b("c13","c14",2);m.b("c14","c15");m.b("c15","oh");m.b("c9","m9");m.b("c13","m13");}
 };
-const SIMP={"vinylchloride": "ゲーム：アセチレン＋塩化水素の1回。\n実際：この方法は塩化水素の付加に塩化水銀(II)触媒を使う古い製法です。現在の主流は、エチレンを塩素化して1,2-ジクロロエタンにし、熱分解して塩化ビニルを作る方法です。", "chloroprene": "ゲーム：アセチレン2分子＋HClを1回で反応。\n実際：アセチレンを二量化してビニルアセチレンにし（塩化銅触媒）、そこへHClを付加して作る2段階です。現在はブタジエンの塩素化が主流です。", "acrylicacid": "ゲーム：プロペン＋O₂＋加熱の1回。\n実際：プロペンをアクロレインに酸化し、さらにアクリル酸に酸化する2段階で、モリブデン・ビスマス系などの触媒を使います。", "sap": "ゲーム：ポリアクリル酸をNaOHで中和するだけ。\n実際：少量の架橋剤で網目構造にしたうえで、カルボキシ基の約70％をナトリウム塩にします。網目があるから水を吸って保持でき、架橋がなければ水に溶けてしまいます。", "mma": "ゲーム：アセトン・HCN・メタノール・硫酸を1回で反応。\n実際：アセトンシアンヒドリンを作り、硫酸でメタクリルアミド硫酸塩にし、メタノールでエステル化する多段階です。近年はイソブテンの酸化を使う方法も主流です。", "urea": "ゲーム：完全燃焼（CO₂）＋アンモニア。\n実際：高温高圧（約180℃・約15MPa）でCO₂とNH₃からカルバミン酸アンモニウムを作り、それが脱水して尿素になります。", "caprolactam": "ゲーム：シクロヘキサノン＋アンモニア＋硫酸。\n実際：シクロヘキサノンをヒドロキシルアミン（NH₂OH）でオキシムにし、濃硫酸・発煙硫酸でベックマン転位させます。アンモニアだけではできません。", "polycarbonate": "ゲーム：ビスフェノールA＋完全燃焼（炭酸源）＋重合。\n実際：ビスフェノールAをホスゲンと界面重縮合するか、ジフェニルカーボネートと溶融重縮合（フェノールを除きながら）して作ります。CO₂そのものとは直接重合しません。", "pla": "ゲーム：乳酸の縮合重合。\n実際：乳酸を直接重合しても分子量が上がりにくいので、いったん環状二量体のラクチドにし、開環重合して高分子量のポリ乳酸にします。", "divinylbenzene": "ゲーム：ベンゼン＋エチレン2分子＋加熱の1回。\n実際：ベンゼンとエチレンからジエチルベンゼンを作り（酸触媒）、高温で脱水素してジビニルベンゼンにする2段階です。m-体とp-体の混合物になります。", "styrene": "ゲーム：ベンゼン＋エチレン＋加熱の1回。\n実際：ベンゼンとエチレンからエチルベンゼンを作り（酸触媒）、高温で脱水素する2段階です。", "trimethylamine": "ゲーム：メタノール3分子＋アンモニアでトリメチルアミン。\n実際：触媒（シリカ・アルミナ）で反応させると、モノ・ジ・トリメチルアミンの混合物ができ、蒸留で分けます。", "glycolaldehyde": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。", "alpha_glucose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。\n\nα体・β体：水溶液中で互いに変わり合って平衡になります（変旋光）。実際は片方だけを取り出して保存できません。ゲームでは別カードとして扱っています。", "beta_glucose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。\n\nα体・β体：水溶液中で互いに変わり合って平衡になります（変旋光）。実際は片方だけを取り出して保存できません。ゲームでは別カードとして扱っています。", "fructose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。\n\nグルコースからの異性化：塩基だと、フルクトースのほかマンノースなども混ざります。工業では固定化グルコースイソメラーゼ（酵素）で、約42％のフルクトースを含む異性化糖を作ります。", "galactose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。", "sorbose": "ゲーム：ソルビトール＋酸素。\n実際：酢酸菌（グルコノバクター）の発酵で、D-ソルビトールがL-ソルボースになります（ライヒスタイン法の一段階）。", "ketogulonicacid": "ゲーム：ソルボース＋KMnO₄の1回。\n実際：ソルボースの水酸基をジアセトン化で保護してから酸化し、脱保護します（ライヒスタイン法）。近年は発酵で2-ケト-L-グロン酸を直接作る方法が主流です。", "ascorbicacid": "ゲーム：2-ケト-L-グロン酸＋酸の1回。\n実際：2-ケト-L-グロン酸をメチルエステルにしてから、塩基でラクトン化・エノール化する方法が一般的です。ビタミンCは空気や熱で酸化されやすい物質です。", "methylnaphthalene": "ゲーム：ナフタレン＋塩化メチル。\n実際：フリーデル・クラフツ反応だと1-体・2-体や多メチル化物の混合物になります。2-メチルナフタレンは、主にコールタールや石油留分から分離して得ます。", "menadione": "ゲーム：KMnO₄で酸化。\n実際：酢酸や硫酸中で、酸化クロム(VI)や過酸化水素により2-メチルナフタレンをキノンに酸化します。ビタミンK₃は天然のK₁・K₂とは違う、合成の前駆体です。", "picoline": "ゲーム：アセトアルデヒド＋ホルムアルデヒド＋NH₃で3-ピコリン。\n実際：この型の縮合（チチバビン合成）は、2-メチル-5-エチルピリジンなどの混合物が主になります。3-ピコリンは、アクロレイン＋アンモニア系や、ブタジエン由来の2-メチルグルタロニトリルの環化・脱水素などで作ります。", "niacin": "ゲーム：3-ピコリン＋KMnO₄。\n実際：工業的には硝酸で酸化するか、アンモ酸化で3-シアノピリジンにして加水分解します。", "nicotinamide": "ゲーム：ニコチン酸＋アンモニア。\n実際：3-シアノピリジンを水和して作る方法（ニトリルヒドラターゼ酵素など）が主流です。カルボン酸にアンモニアを混ぜるだけでは、アミドになりません。", "isobutyraldehyde": "ゲーム：プロペン＋ホルムアルデヒド＋水素。\n実際：プロペンを一酸化炭素と水素でヒドロホルミル化（ロジウム触媒）すると、n-ブチルアルデヒドとイソブチルアルデヒドの混合物ができます。ゲームでは、COの代わりにホルムアルデヒドを使う簡略化です。", "pantolactone": "ゲーム：4つの材料を1回で反応。\n実際：イソブチルアルデヒドとホルムアルデヒドのアルドール付加でヒドロキシピバルアルデヒドを作り、HCNでシアノヒドリンにし、酸で加水分解・ラクトン化します。できるのはD体とL体の混合物で、働きのあるD体だけを光学分割で取ります。", "pantothenicacid": "ゲーム：パントラクトン＋β-アラニン＋加熱。\n実際：D-パントラクトンとβ-アラニンのナトリウム塩を加熱してアミド化し、カルシウム塩（パントテン酸カルシウム）として製品にします。", "hydroxypicoline": "ゲーム：3-ピコリンをスルホン化してアルカリ融解。\n実際：この置換パターン（2-メチル-3-ヒドロキシ）は、3-ピコリンからは作れません。ビタミンB₆の工業合成は、5-エトキシ-4-メチルオキサゾールとジエノフィルのディールス・アルダー反応でピリジン環を作る方法です。ゲーム上の大幅な簡略化です。", "pyridoxine": "ゲーム：ホルムアルデヒドでヒドロキシメチル化を2回。\n実際：この方法は収率が低く、工業的にはオキサゾール法でビタミンB₆の骨格を直接作ります。", "citral": "ゲーム：イソプレン2分子＋酸素。\n実際：イソブテンとホルムアルデヒドからプレノール・プレナールを作り、アセタール化と熱転位でシトラールにする多段階です（イソプレンを直接二量化・酸化するわけではありません）。", "ionone": "ゲーム：シトラール＋アセトン＋NaOH＋硫酸の1回。\n実際：シトラールとアセトンのアルドール縮合でプソイドイオノンを作り、酸で環化します。α体とβ体の混合物になり、濃硫酸ならβ体が多くなります。", "retinol": "ゲーム：β-イオノン＋アセチレン＋水素。\n実際：β-イオノンから炭素鎖を延ばして中間体を作り、ウィッティヒ反応でつなぐ（BASF法）など、十数段階です。レチノールは光・酸素に弱く、酢酸エステルの形で製品にします。", "maltose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "trehalose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "cellobiose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "sucrose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "lactose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "starch": "ゲーム：グルコースの縮合重合。\n実際：デンプン（アミロース・アミロペクチン）、グリコーゲン、セルロースは、生物が専用の酵素で作ります。化学的にグルコースを重合しても、同じ結合・枝分かれの構造にはなりません。", "glycogen": "ゲーム：グルコースの縮合重合。\n実際：デンプン（アミロース・アミロペクチン）、グリコーゲン、セルロースは、生物が専用の酵素で作ります。化学的にグルコースを重合しても、同じ結合・枝分かれの構造にはなりません。", "cellulose": "ゲーム：グルコースの縮合重合。\n実際：デンプン（アミロース・アミロペクチン）、グリコーゲン、セルロースは、生物が専用の酵素で作ります。化学的にグルコースを重合しても、同じ結合・枝分かれの構造にはなりません。", "nitrocellulose": "ゲーム：トリニトロセルロース（完全硝化）。\n実際：硝化度で性質が変わります。窒素約13％の強綿薬（火薬）、約11〜12％の弱綿薬・コロジオン（塗料・セルロイドなど）があります。", "glycine": "ゲーム：ストレッカー合成を1回で。\n実際：アルデヒド＋NH₃でイミンにし、HCNを付加してα-アミノニトリルにして、酸で加水分解する3段階です。できるアラニンはD体とL体の混合物で、体内で使うL体は分割や発酵で得ます。", "alanine": "ゲーム：ストレッカー合成を1回で。\n実際：アルデヒド＋NH₃でイミンにし、HCNを付加してα-アミノニトリルにして、酸で加水分解する3段階です。できるアラニンはD体とL体の混合物で、体内で使うL体は分割や発酵で得ます。", "asparticacid": "ゲーム：無水マレイン酸＋NH₃＋水。\n実際：無水マレイン酸を水と反応・異性化してフマル酸にし、アスパルターゼ（酵素）にアンモニアを付加させてL-アスパラギン酸を作ります。", "betaalanine": "ゲーム：アクリロニトリル＋NH₃＋水の1回。\n実際：アンモニアを付加して3-アミノプロピオニトリルにし、さらに加水分解する2段階です。", "serine": "ゲーム：グリシン＋ホルムアルデヒド。\n実際：化学的には起こりますが収率と立体選択性が低く、工業的にはグルコースなどからの発酵で作ります。", "threonine": "ゲーム：グリシン＋アセトアルデヒド。\n実際：アルドール型の反応だと、トレオニンとアロトレオニンの混合物になります。L-トレオニンは大腸菌などの発酵で作ります。", "cinnamicacid": "ゲーム：NaOHを塩基にするパーキン反応。\n実際：無水酢酸と酢酸ナトリウム（弱塩基）を約180℃で加熱します。NaOHだと、無水酢酸が加水分解されてしまいます。", "phenylalanine": "ゲーム：ケイ皮酸＋NH₃。\n実際：フェニルアラニンアンモニアリアーゼ（PAL）という酵素に、高濃度のアンモニアを作用させて作ります。化学反応だけでは付加が進みません。", "nylon3": "ゲーム：β-アラニンの縮合重合。\n実際：β-アラニンを直接重縮合するのは難しく、アクリルアミドのアニオン重合や、β-ラクタムの開環重合で合成します。", "polyasparticacid": "ゲーム：アスパラギン酸＋重合の1回。\n実際：アスパラギン酸を200℃以上で加熱して縮合させ、ポリスクシンイミドにしたあと、NaOHで開環してポリアスパラギン酸ナトリウムにします。", "silk": "ゲーム：グリシンとアラニンの縮合重合。\n実際：絹フィブロインは、カイコがアミノ酸配列を指定して作るタンパク質です（Gly-Ala-Gly-Ala-Gly-Serの繰り返しが中心）。化学的に重合すると、配列がバラバラのポリペプチドになります。", "polyvinylcinnamate": "ゲーム：PVA＋ケイ皮酸。\n実際：PVAにケイ皮酸クロリドをピリジン中で反応させてエステルにします。カルボン酸のままでは、効率よくエステル化できません。", "vulc_ir": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "vulc_br": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "vulc_sbr": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "vulc_nbr": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "abs": "ゲーム：3種類のモノマーを重合。\n実際：ポリブタジエンのゴム粒子に、スチレンとアクリロニトリルの共重合体をグラフトさせ、ゴム粒子が分散した構造にします。単純なランダム共重合ではありません。", "hmda": "ゲーム：アジピン酸＋NH₃＋H₂、またはジアルデヒド＋NH₃→イミン→水素化。\n実際：アジピン酸をアンモニアでアジポニトリルにし（脱水）、水素化してHMDAにします。現在はブタジエン＋HCNなどでアジポニトリルを作る方法が主流です。", "hexanediimine": "ゲーム：アジピン酸＋NH₃＋H₂、またはジアルデヒド＋NH₃→イミン→水素化。\n実際：アジピン酸をアンモニアでアジポニトリルにし（脱水）、水素化してHMDAにします。現在はブタジエン＋HCNなどでアジポニトリルを作る方法が主流です。", "ethyleneglycol": "ゲーム：グリセリン＋H₂（水素化分解）。\n実際：グリセリンの水素化分解では1,2-プロパンジオールが主で、エチレングリコールは副生物程度です。工業生産の主流は、エチレンオキシドの水和です。", "benzaldehyde": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "maleicanhydride": "ゲーム：ベンゼン＋O₂＋加熱、またはベンゼン＋KMnO₄。\nKMnO₄のルートは不正確です。安定な芳香環は過マンガン酸カリウムでは酸化されません。実際は五酸化バナジウム触媒で空気酸化（約400℃）します。現在はブタンの酸化が主流です。", "combustion": "ゲーム：二酸化炭素の供給源カードとして扱います。\n実際：炭化水素が完全燃焼するとCO₂とH₂Oになります。尿素やポリカーボネートの炭酸源として使うには、CO₂を回収して反応させます。", "formaldehyde": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "acetaldehyde": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "hexanedial": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "sulfanilamide": "ゲーム：スルファニル酸＋NH₃。\n実際：スルホン酸は、直接アミドにはできません。アセトアニリドをクロロスルホン化してスルホニルクロリドにし、NH₃でアミド化したあと、脱アセチルします。", "tnt": "ゲーム：トルエン＋混酸の1回。\n実際：モノ→ジ→トリと3段階でニトロ化し、段階ごとに混酸を濃く・温度を高くします。", "picricacid": "ゲーム：フェノール＋混酸の1回。\n実際：フェノールを混酸で直接処理すると酸化されてタール状になります。先に濃硫酸でスルホン化してからニトロ化します。", "pnitrophenol": "ゲーム：フェノール＋混酸でp-体。\n実際：希硝酸でニトロ化するとo-体とp-体の混合物ができ、水蒸気蒸留で分けます。", "bromoethane": "エチレン＋Br₂のルートは不正確です。\n実際：付加反応で1,2-ジブロモエタン（BrCH₂CH₂Br）ができ、ブロモエタンにはなりません。ブロモエタンは、エチレンにHBrを付加するか、エタノールをHBrで置換して作ります。", "aceticanhydride": "ゲーム：酢酸を加熱するだけ。\n実際：酢酸を高温（約700℃）で熱分解してケテンにし、そこへ酢酸を反応させます。酢酸メチルのカルボニル化（イーストマン法）も実用化されています。", "dimethylaniline": "ゲーム：アニリン＋メタノール＋硫酸の1回。\n実際：硫酸触媒で高温高圧（約200℃）で反応させますが、モノメチル体との混合物になりやすい反応です。", "anthranilicacid": "ゲーム：無水フタル酸＋NH₃＋Br₂＋NaOHの1回。\n実際：フタルイミドを作り、次亜臭素酸ナトリウム（Br₂＋NaOH）でホフマン転位させる2段階です。", "methylorange": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "methylred": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "sudan1": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "orange2": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "parahydroxyazobenzene": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "phenol": "ゲーム：複数のルートがあります。\n実際：「アニリンのジアゾ化」は、塩酸酸性でジアゾ化して温水で加水分解します。「サリチル酸の脱炭酸」はソーダ石灰と加熱します。工業的な主流はクメン法です。", "naphthalene": "ゲーム：ベンゼン＋ブタジエン＋加熱。\n実際：このような合成法は一般的でなく、ナフタレンはコールタールや石油の分解油から分離して得ます。ゲーム上の簡略化です。", "isoprene": "ゲーム：プロペン2分子＋加熱の1回。\n実際：プロペンを二量化して2-メチル-1-ペンテンにし、異性化・熱分解でイソプレンにするプロセスが実在しますが、多段階です。主流は、ナフサ分解のC5留分から抽出する方法です。", "polyisoprene": "ゲーム：イソプレンの重合。\n実際：チーグラー・ナッタ触媒でシス-1,4構造の合成ゴムを作ります。本物の天然ゴムは、パラゴムノキの樹液から取ります。", "acetylene": "ゲーム：メタン2分子＋加熱の1回。\n実際：メタンを約1500℃の高温で部分酸化（またはアーク放電）し、急冷してアセチレンを得ます。", "polyvinylacetate": "ゲーム：アセチレン＋酢酸＋硫酸水銀＋重合の1回。\n実際：アセチレンと酢酸から酢酸ビニル（酢酸亜鉛触媒）を作り、別にラジカル重合します。現在はエチレン＋酢酸＋O₂（Pd触媒）で酢酸ビニルを作ります。", "benzene": "ゲーム：アセチレン3分子を加熱して1回で。\n実際：高温の管（約400℃）やニッケル触媒（レッペ）で三量化しますが、副生物が多い反応です。", "cyclohexanol": "ゲーム：シクロヘキサンの酸化でシクロヘキサノール。\n実際：空気酸化ではシクロヘキサノールとシクロヘキサノンの混合物（KA油）になります。", "adipicacid": "ゲーム：KMnO₄、ジアルデヒドの酸化など。\n実際：工業的にはKA油を硝酸で酸化します（N₂Oが副生）。", "glycerol": "ゲーム：アリルアルコール＋KMnO₄。\n実際：冷たい希アルカリ性KMnO₄でシス-ジヒドロキシ化します。工業的なグリセリンは、油脂の加水分解（バイオディーゼルの副生を含む）で得ます。", "phenolresin": "ゲーム：レゾールとノボラックを区別しません。\n実際：塩基触媒でホルムアルデヒド過剰ならレゾール、酸触媒でフェノール過剰ならノボラックと、別の樹脂ができます。", "aramid": "ゲーム：テレフタル酸＋ヘキサメチレンジアミン。\n実際：この組み合わせは、半芳香族ナイロン（ナイロン6T系）になります。アラミド繊維（ケブラー）は、p-フェニレンジアミンとテレフタロイルクロリドを、NMP溶媒中で重縮合して作ります。ゲーム上の大きな簡略化です。", "vinylon": "ゲーム：PVA＋ホルムアルデヒド。\n実際：PVAを繊維にしてからホルマール化（アセタール化）します。水に溶けないようにしつつ、水酸基を約70％残して吸湿性を保ちます。"};
+const SIMP={"bisphenola": "ゲーム：フェノール2枚＋アセトン＋硫酸の1回。クメン法でフェノールとアセトンが同時にできる流れを踏まえ、レベルは6（計算上は8）にしています。\n実際：フェノール2分子とアセトン1分子を、強酸触媒で縮合させます（フェノール:アセトン＝約2:1）。クメン法では、フェノール1分子につきアセトンも1分子できます。","vinylchloride": "ゲーム：アセチレン＋塩化水素の1回。\n実際：この方法は塩化水素の付加に塩化水銀(II)触媒を使う古い製法です。現在の主流は、エチレンを塩素化して1,2-ジクロロエタンにし、熱分解して塩化ビニルを作る方法です。", "chloroprene": "ゲーム：アセチレン2分子＋HClを1回で反応。\n実際：アセチレンを二量化してビニルアセチレンにし（塩化銅触媒）、そこへHClを付加して作る2段階です。現在はブタジエンの塩素化が主流です。", "acrylicacid": "ゲーム：プロペン＋O₂＋加熱の1回。\n実際：プロペンをアクロレインに酸化し、さらにアクリル酸に酸化する2段階で、モリブデン・ビスマス系などの触媒を使います。", "sap": "ゲーム：ポリアクリル酸をNaOHで中和するだけ。\n実際：少量の架橋剤で網目構造にしたうえで、カルボキシ基の約70％をナトリウム塩にします。網目があるから水を吸って保持でき、架橋がなければ水に溶けてしまいます。", "mma": "ゲーム：アセトン・HCN・メタノール・硫酸を1回で反応。\n実際：アセトンシアンヒドリンを作り、硫酸でメタクリルアミド硫酸塩にし、メタノールでエステル化する多段階です。近年はイソブテンの酸化を使う方法も主流です。", "urea": "ゲーム：完全燃焼（CO₂）＋アンモニア。\n実際：高温高圧（約180℃・約15MPa）でCO₂とNH₃からカルバミン酸アンモニウムを作り、それが脱水して尿素になります。", "caprolactam": "ゲーム：シクロヘキサノン＋アンモニア＋硫酸。\n実際：シクロヘキサノンをヒドロキシルアミン（NH₂OH）でオキシムにし、濃硫酸・発煙硫酸でベックマン転位させます。アンモニアだけではできません。", "polycarbonate": "ゲーム：ビスフェノールA＋完全燃焼（炭酸源）＋重合。\n実際：ビスフェノールAをホスゲンと界面重縮合するか、ジフェニルカーボネートと溶融重縮合（フェノールを除きながら）して作ります。CO₂そのものとは直接重合しません。", "pla": "ゲーム：乳酸の縮合重合。\n実際：乳酸を直接重合しても分子量が上がりにくいので、いったん環状二量体のラクチドにし、開環重合して高分子量のポリ乳酸にします。", "divinylbenzene": "ゲーム：ベンゼン＋エチレン2分子＋加熱の1回。\n実際：ベンゼンとエチレンからジエチルベンゼンを作り（酸触媒）、高温で脱水素してジビニルベンゼンにする2段階です。m-体とp-体の混合物になります。", "styrene": "ゲーム：ベンゼン＋エチレン＋加熱の1回。\n実際：ベンゼンとエチレンからエチルベンゼンを作り（酸触媒）、高温で脱水素する2段階です。", "trimethylamine": "ゲーム：メタノール3分子＋アンモニアでトリメチルアミン。\n実際：触媒（シリカ・アルミナ）で反応させると、モノ・ジ・トリメチルアミンの混合物ができ、蒸留で分けます。", "glycolaldehyde": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。", "alpha_glucose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。\n\nα体・β体：水溶液中で互いに変わり合って平衡になります（変旋光）。実際は片方だけを取り出して保存できません。ゲームでは別カードとして扱っています。", "beta_glucose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。\n\nα体・β体：水溶液中で互いに変わり合って平衡になります（変旋光）。実際は片方だけを取り出して保存できません。ゲームでは別カードとして扱っています。", "fructose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。\n\nグルコースからの異性化：塩基だと、フルクトースのほかマンノースなども混ざります。工業では固定化グルコースイソメラーゼ（酵素）で、約42％のフルクトースを含む異性化糖を作ります。", "galactose": "ゲーム：ホルムアルデヒドから狙った糖ができる（ホルモース反応）。\n実際：Ca(OH)₂触媒のホルモース反応は、グリコールアルデヒドができるまで時間がかかり（誘導期）、できるのは多種類の糖の混合物です。特定の糖だけを選んで作ることはできません。", "sorbose": "ゲーム：ソルビトール＋酸素。\n実際：酢酸菌（グルコノバクター）の発酵で、D-ソルビトールがL-ソルボースになります（ライヒスタイン法の一段階）。", "ketogulonicacid": "ゲーム：ソルボース＋KMnO₄の1回。\n実際：ソルボースの水酸基をジアセトン化で保護してから酸化し、脱保護します（ライヒスタイン法）。近年は発酵で2-ケト-L-グロン酸を直接作る方法が主流です。", "ascorbicacid": "ゲーム：2-ケト-L-グロン酸＋酸の1回。\n実際：2-ケト-L-グロン酸をメチルエステルにしてから、塩基でラクトン化・エノール化する方法が一般的です。ビタミンCは空気や熱で酸化されやすい物質です。", "methylnaphthalene": "ゲーム：ナフタレン＋塩化メチル。\n実際：フリーデル・クラフツ反応だと1-体・2-体や多メチル化物の混合物になります。2-メチルナフタレンは、主にコールタールや石油留分から分離して得ます。", "menadione": "ゲーム：KMnO₄で酸化。\n実際：酢酸や硫酸中で、酸化クロム(VI)や過酸化水素により2-メチルナフタレンをキノンに酸化します。ビタミンK₃は天然のK₁・K₂とは違う、合成の前駆体です。", "picoline": "ゲーム：アセトアルデヒド＋ホルムアルデヒド＋NH₃で3-ピコリン。\n実際：この型の縮合（チチバビン合成）は、2-メチル-5-エチルピリジンなどの混合物が主になります。3-ピコリンは、アクロレイン＋アンモニア系や、ブタジエン由来の2-メチルグルタロニトリルの環化・脱水素などで作ります。", "niacin": "ゲーム：3-ピコリン＋KMnO₄。\n実際：工業的には硝酸で酸化するか、アンモ酸化で3-シアノピリジンにして加水分解します。", "nicotinamide": "ゲーム：ニコチン酸＋アンモニア。\n実際：3-シアノピリジンを水和して作る方法（ニトリルヒドラターゼ酵素など）が主流です。カルボン酸にアンモニアを混ぜるだけでは、アミドになりません。", "isobutyraldehyde": "ゲーム：プロペン＋ホルムアルデヒド＋水素。\n実際：プロペンを一酸化炭素と水素でヒドロホルミル化（ロジウム触媒）すると、n-ブチルアルデヒドとイソブチルアルデヒドの混合物ができます。ゲームでは、COの代わりにホルムアルデヒドを使う簡略化です。", "pantolactone": "ゲーム：4つの材料を1回で反応。\n実際：イソブチルアルデヒドとホルムアルデヒドのアルドール付加でヒドロキシピバルアルデヒドを作り、HCNでシアノヒドリンにし、酸で加水分解・ラクトン化します。できるのはD体とL体の混合物で、働きのあるD体だけを光学分割で取ります。", "pantothenicacid": "ゲーム：パントラクトン＋β-アラニン＋加熱。\n実際：D-パントラクトンとβ-アラニンのナトリウム塩を加熱してアミド化し、カルシウム塩（パントテン酸カルシウム）として製品にします。", "hydroxypicoline": "ゲーム：3-ピコリンをスルホン化してアルカリ融解。\n実際：この置換パターン（2-メチル-3-ヒドロキシ）は、3-ピコリンからは作れません。ビタミンB₆の工業合成は、5-エトキシ-4-メチルオキサゾールとジエノフィルのディールス・アルダー反応でピリジン環を作る方法です。ゲーム上の大幅な簡略化です。", "pyridoxine": "ゲーム：ホルムアルデヒドでヒドロキシメチル化を2回。\n実際：この方法は収率が低く、工業的にはオキサゾール法でビタミンB₆の骨格を直接作ります。", "citral": "ゲーム：イソプレン2分子＋酸素。\n実際：イソブテンとホルムアルデヒドからプレノール・プレナールを作り、アセタール化と熱転位でシトラールにする多段階です（イソプレンを直接二量化・酸化するわけではありません）。", "ionone": "ゲーム：シトラール＋アセトン＋NaOH＋硫酸の1回。\n実際：シトラールとアセトンのアルドール縮合でプソイドイオノンを作り、酸で環化します。α体とβ体の混合物になり、濃硫酸ならβ体が多くなります。", "retinol": "ゲーム：β-イオノン＋アセチレン＋水素。\n実際：β-イオノンから炭素鎖を延ばして中間体を作り、ウィッティヒ反応でつなぐ（BASF法）など、十数段階です。レチノールは光・酸素に弱く、酢酸エステルの形で製品にします。", "maltose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "trehalose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "cellobiose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "sucrose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "lactose": "ゲーム：グルコースどうしを加熱して脱水縮合。\n実際：グリコシド結合をつくるには、糖を活性化（UDP-グルコースなど）して酵素で縮合します。単に加熱するとカラメル化や不特定の重合物になります。", "starch": "ゲーム：グルコースの縮合重合。\n実際：デンプン（アミロース・アミロペクチン）、グリコーゲン、セルロースは、生物が専用の酵素で作ります。化学的にグルコースを重合しても、同じ結合・枝分かれの構造にはなりません。", "glycogen": "ゲーム：グルコースの縮合重合。\n実際：デンプン（アミロース・アミロペクチン）、グリコーゲン、セルロースは、生物が専用の酵素で作ります。化学的にグルコースを重合しても、同じ結合・枝分かれの構造にはなりません。", "cellulose": "ゲーム：グルコースの縮合重合。\n実際：デンプン（アミロース・アミロペクチン）、グリコーゲン、セルロースは、生物が専用の酵素で作ります。化学的にグルコースを重合しても、同じ結合・枝分かれの構造にはなりません。", "nitrocellulose": "ゲーム：トリニトロセルロース（完全硝化）。\n実際：硝化度で性質が変わります。窒素約13％の強綿薬（火薬）、約11〜12％の弱綿薬・コロジオン（塗料・セルロイドなど）があります。", "glycine": "ゲーム：ストレッカー合成を1回で。\n実際：アルデヒド＋NH₃でイミンにし、HCNを付加してα-アミノニトリルにして、酸で加水分解する3段階です。できるアラニンはD体とL体の混合物で、体内で使うL体は分割や発酵で得ます。", "alanine": "ゲーム：ストレッカー合成を1回で。\n実際：アルデヒド＋NH₃でイミンにし、HCNを付加してα-アミノニトリルにして、酸で加水分解する3段階です。できるアラニンはD体とL体の混合物で、体内で使うL体は分割や発酵で得ます。", "asparticacid": "ゲーム：無水マレイン酸＋NH₃＋水。\n実際：無水マレイン酸を水と反応・異性化してフマル酸にし、アスパルターゼ（酵素）にアンモニアを付加させてL-アスパラギン酸を作ります。", "betaalanine": "ゲーム：アクリロニトリル＋NH₃＋水の1回。\n実際：アンモニアを付加して3-アミノプロピオニトリルにし、さらに加水分解する2段階です。", "serine": "ゲーム：グリシン＋ホルムアルデヒド。\n実際：化学的には起こりますが収率と立体選択性が低く、工業的にはグルコースなどからの発酵で作ります。", "threonine": "ゲーム：グリシン＋アセトアルデヒド。\n実際：アルドール型の反応だと、トレオニンとアロトレオニンの混合物になります。L-トレオニンは大腸菌などの発酵で作ります。", "cinnamicacid": "ゲーム：NaOHを塩基にするパーキン反応。\n実際：無水酢酸と酢酸ナトリウム（弱塩基）を約180℃で加熱します。NaOHだと、無水酢酸が加水分解されてしまいます。", "phenylalanine": "ゲーム：ケイ皮酸＋NH₃。\n実際：フェニルアラニンアンモニアリアーゼ（PAL）という酵素に、高濃度のアンモニアを作用させて作ります。化学反応だけでは付加が進みません。", "nylon3": "ゲーム：β-アラニンの縮合重合。\n実際：β-アラニンを直接重縮合するのは難しく、アクリルアミドのアニオン重合や、β-ラクタムの開環重合で合成します。", "polyasparticacid": "ゲーム：アスパラギン酸＋重合の1回。\n実際：アスパラギン酸を200℃以上で加熱して縮合させ、ポリスクシンイミドにしたあと、NaOHで開環してポリアスパラギン酸ナトリウムにします。", "silk": "ゲーム：グリシンとアラニンの縮合重合。\n実際：絹フィブロインは、カイコがアミノ酸配列を指定して作るタンパク質です（Gly-Ala-Gly-Ala-Gly-Serの繰り返しが中心）。化学的に重合すると、配列がバラバラのポリペプチドになります。", "polyvinylcinnamate": "ゲーム：PVA＋ケイ皮酸。\n実際：PVAにケイ皮酸クロリドをピリジン中で反応させてエステルにします。カルボン酸のままでは、効率よくエステル化できません。", "vulc_ir": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "vulc_br": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "vulc_sbr": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "vulc_nbr": "ゲーム：ゴム＋硫黄＋加熱。\n実際：硫黄だけだと加硫が遅いので、酸化亜鉛・ステアリン酸・加硫促進剤（スルフェンアミド系など）を加えて加熱します。硫黄の量が増えるほど硬くなります。", "abs": "ゲーム：3種類のモノマーを重合。\n実際：ポリブタジエンのゴム粒子に、スチレンとアクリロニトリルの共重合体をグラフトさせ、ゴム粒子が分散した構造にします。単純なランダム共重合ではありません。", "hmda": "ゲーム：アジピン酸＋NH₃＋H₂、またはジアルデヒド＋NH₃→イミン→水素化。\n実際：アジピン酸をアンモニアでアジポニトリルにし（脱水）、水素化してHMDAにします。現在はブタジエン＋HCNなどでアジポニトリルを作る方法が主流です。", "hexanediimine": "ゲーム：アジピン酸＋NH₃＋H₂、またはジアルデヒド＋NH₃→イミン→水素化。\n実際：アジピン酸をアンモニアでアジポニトリルにし（脱水）、水素化してHMDAにします。現在はブタジエン＋HCNなどでアジポニトリルを作る方法が主流です。", "ethyleneglycol": "ゲーム：グリセリン＋H₂（水素化分解）。\n実際：グリセリンの水素化分解では1,2-プロパンジオールが主で、エチレングリコールは副生物程度です。工業生産の主流は、エチレンオキシドの水和です。", "benzaldehyde": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "maleicanhydride": "ゲーム：ベンゼン＋O₂＋加熱、またはベンゼン＋KMnO₄。\nKMnO₄のルートは不正確です。安定な芳香環は過マンガン酸カリウムでは酸化されません。実際は五酸化バナジウム触媒で空気酸化（約400℃）します。現在はブタンの酸化が主流です。", "combustion": "ゲーム：二酸化炭素の供給源カードとして扱います。\n実際：炭化水素が完全燃焼するとCO₂とH₂Oになります。尿素やポリカーボネートの炭酸源として使うには、CO₂を回収して反応させます。", "formaldehyde": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "acetaldehyde": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "hexanedial": "KMnO₄でアルケンを開裂するルートは不正確です。\n実際：熱・酸性のKMnO₄開裂だと、できたアルデヒドがさらに酸化されて、カルボン酸やCO₂になります。アルデヒドで止めるには、オゾン分解（Zn還元）を使います。", "sulfanilamide": "ゲーム：スルファニル酸＋NH₃。\n実際：スルホン酸は、直接アミドにはできません。アセトアニリドをクロロスルホン化してスルホニルクロリドにし、NH₃でアミド化したあと、脱アセチルします。", "tnt": "ゲーム：トルエン＋混酸の1回。\n実際：モノ→ジ→トリと3段階でニトロ化し、段階ごとに混酸を濃く・温度を高くします。", "picricacid": "ゲーム：フェノール＋混酸の1回。\n実際：フェノールを混酸で直接処理すると酸化されてタール状になります。先に濃硫酸でスルホン化してからニトロ化します。", "pnitrophenol": "ゲーム：フェノール＋混酸でp-体。\n実際：希硝酸でニトロ化するとo-体とp-体の混合物ができ、水蒸気蒸留で分けます。", "bromoethane": "エチレン＋Br₂のルートは不正確です。\n実際：付加反応で1,2-ジブロモエタン（BrCH₂CH₂Br）ができ、ブロモエタンにはなりません。ブロモエタンは、エチレンにHBrを付加するか、エタノールをHBrで置換して作ります。", "aceticanhydride": "ゲーム：酢酸を加熱するだけ。\n実際：酢酸を高温（約700℃）で熱分解してケテンにし、そこへ酢酸を反応させます。酢酸メチルのカルボニル化（イーストマン法）も実用化されています。", "dimethylaniline": "ゲーム：アニリン＋メタノール＋硫酸の1回。\n実際：硫酸触媒で高温高圧（約200℃）で反応させますが、モノメチル体との混合物になりやすい反応です。", "anthranilicacid": "ゲーム：無水フタル酸＋NH₃＋Br₂＋NaOHの1回。\n実際：フタルイミドを作り、次亜臭素酸ナトリウム（Br₂＋NaOH）でホフマン転位させる2段階です。", "methylorange": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "methylred": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "sudan1": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "orange2": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "parahydroxyazobenzene": "ゲーム：NaNO₂/NaOHカード1枚でジアゾ化・カップリング。\n実際：ジアゾ化は塩酸酸性・0〜5℃で行い（NaNO₂＋HCl）、できたジアゾニウム塩をカップリング成分に加えます。ジアゾニウム塩は温めると分解します。", "phenol": "ゲーム：複数のルートがあります。\n実際：「アニリンのジアゾ化」は、塩酸酸性でジアゾ化して温水で加水分解します。「サリチル酸の脱炭酸」はソーダ石灰と加熱します。工業的な主流はクメン法です。", "naphthalene": "ゲーム：ベンゼン＋ブタジエン＋加熱。\n実際：このような合成法は一般的でなく、ナフタレンはコールタールや石油の分解油から分離して得ます。ゲーム上の簡略化です。", "isoprene": "ゲーム：プロペン2分子＋加熱の1回。\n実際：プロペンを二量化して2-メチル-1-ペンテンにし、異性化・熱分解でイソプレンにするプロセスが実在しますが、多段階です。主流は、ナフサ分解のC5留分から抽出する方法です。", "polyisoprene": "ゲーム：イソプレンの重合。\n実際：チーグラー・ナッタ触媒でシス-1,4構造の合成ゴムを作ります。本物の天然ゴムは、パラゴムノキの樹液から取ります。", "acetylene": "ゲーム：メタン2分子＋加熱の1回。\n実際：メタンを約1500℃の高温で部分酸化（またはアーク放電）し、急冷してアセチレンを得ます。", "polyvinylacetate": "ゲーム：アセチレン＋酢酸＋硫酸水銀＋重合の1回。\n実際：アセチレンと酢酸から酢酸ビニル（酢酸亜鉛触媒）を作り、別にラジカル重合します。現在はエチレン＋酢酸＋O₂（Pd触媒）で酢酸ビニルを作ります。", "benzene": "ゲーム：アセチレン3分子を加熱して1回で。\n実際：高温の管（約400℃）やニッケル触媒（レッペ）で三量化しますが、副生物が多い反応です。", "cyclohexanol": "ゲーム：シクロヘキサンの酸化でシクロヘキサノール。\n実際：空気酸化ではシクロヘキサノールとシクロヘキサノンの混合物（KA油）になります。", "adipicacid": "ゲーム：KMnO₄、ジアルデヒドの酸化など。\n実際：工業的にはKA油を硝酸で酸化します（N₂Oが副生）。", "glycerol": "ゲーム：アリルアルコール＋KMnO₄。\n実際：冷たい希アルカリ性KMnO₄でシス-ジヒドロキシ化します。工業的なグリセリンは、油脂の加水分解（バイオディーゼルの副生を含む）で得ます。", "phenolresin": "ゲーム：レゾールとノボラックを区別しません。\n実際：塩基触媒でホルムアルデヒド過剰ならレゾール、酸触媒でフェノール過剰ならノボラックと、別の樹脂ができます。", "aramid": "ゲーム：テレフタル酸＋ヘキサメチレンジアミン。\n実際：この組み合わせは、半芳香族ナイロン（ナイロン6T系）になります。アラミド繊維（ケブラー）は、p-フェニレンジアミンとテレフタロイルクロリドを、NMP溶媒中で重縮合して作ります。ゲーム上の大きな簡略化です。", "vinylon": "ゲーム：PVA＋ホルムアルデヒド。\n実際：PVAを繊維にしてからホルマール化（アセタール化）します。水に溶けないようにしつつ、水酸基を約70％残して吸湿性を保ちます。"};
 const NOTES={
  heat_s:"【硫黄＋加熱】ゴムの加硫に使う組み合わせです。生ゴムに硫黄を混ぜて加熱すると、鎖の二重結合の隣に硫黄が入り込んで鎖どうしがつながります。ゲームでは、ゴム系の高分子と一緒に使うと加硫ゴムができます。",
  vulc_ir:"【加硫ゴム】生ゴム（ポリイソプレン）は柔らかくベタついて、温めると流れてしまいます。硫黄を加えて加熱する「加硫」をすると、鎖どうしが –S–S– でつながって網目構造になり、弾力と強度が大きく上がります。1839年にグッドイヤーが発見しました。輪ゴム、タイヤ、ゴム手袋などに使われます。硫黄をたくさん入れると、硬いエボナイトになります。",
@@ -2105,9 +2414,34 @@ const NOTES={
  ionone:"【β-イオノン】スミレの花の香り成分で、香料に使われます。ビタミンA合成ではC₁₃の中間体として重要です。シトラールとアセトンのアルドール縮合（プソイドイオノン）の後、酸で環化して作ります。ゲームでは2段階を一本化しています。",
  retinol:"【ビタミンA（レチノール）】目の光センサー（ロドプシンのレチナール）の材料で、皮膚や粘膜の維持にも必要です。不足すると夜盲症になります。工業的にはβ-イオノンからC₁₄アルデヒドを作り、C₆の部分を結合させて合成します（ゲームでは大幅に短縮）。"
 };
+Object.assign(STRUCT,{
+ "heat_hot":"過熱（ΔΔ）\n通常の加熱よりも高い温度での反応",
+ "chlorine":"Cl–Cl\n（塩素分子）",
+ "chlorobenzene":"C₆H₅–Cl\n（ベンゼン環に塩素が1つ）",
+ "tetrachlorobenzene":"C₆H₂Cl₄\n（ベンゼン環に塩素が4つ：1,2,4,5位）",
+ "tcp":"C₆H₂Cl₃–OH\n（フェノールの環に塩素が3つ：2,4,5位）",
+ "chloroaceticacid":"Cl–CH₂–COOH",
+ "t245":"Cl₃C₆H₂–O–CH₂–COOH\n（2,4,5-トリクロロフェノキシ酢酸）",
+ "tcdd":"2,3,7,8-テトラクロロジベンゾ-p-ジオキシン\n（酸素2つで橋かけされた、塩素4つの二つのベンゼン環）"});
+Object.assign(NOTES,{
+ "heat_hot":"【過熱】通常の加熱より高い温度をかけます。ほとんどの反応は温度が高いほど速く進みますが、ある種の原料では、温度を上げすぎると別の物質ができてしまいます。",
+ "chlorine":"【塩素】ハロゲンのひとつ。臭素の代わりに選べます。ベンゼン環や酢酸に塩素を導入するのに使います。",
+ "chlorobenzene":"【クロロベンゼン】ベンゼン環に塩素が1つ付いた化合物。染料や農薬、医薬品の原料に使われます。",
+ "tetrachlorobenzene":"【1,2,4,5-テトラクロロベンゼン】ベンゼン環に塩素が4つ付いた化合物。トリクロロフェノールなどの原料になります。",
+ "tcp":"【2,4,5-トリクロロフェノール】除草剤や殺菌剤の原料。製造の温度管理が大切な物質です。",
+ "chloroaceticacid":"【クロロ酢酸】酢酸の水素が塩素に置き換わった酸。除草剤や医薬品、染料などの原料です。",
+ "t245":"【2,4,5-T】植物ホルモンに似た働きで雑草を枯らす除草剤。1960年代の米軍の枯葉剤にも使われました。\n\n⚡ゲーム効果：攻撃すると、相手の場にある最高レベル（ランク）のカードを1枚消す（防がれても発動）。",
+ "tcdd":"【ダイオキシン類（TCDD）】毒性が極めて強い物質。意図して作られるものではなく、塩素を含む化合物の製造や燃焼の過程で副生します。1976年のセベソ事故（イタリア）や、ベトナム戦争の枯葉剤に含まれていた不純物として知られます。\n\n⚡ゲーム効果：攻撃が通ると、その後2ターン、相手のターン開始時に余韻の5ダメージ（貫通）。"});
+Object.assign(SIMP,{
+ "chlorobenzene":"ゲーム：ベンゼン＋塩素の1回。\n実際：鉄（III）塩化物などの触媒を使って塩素化します。",
+ "tetrachlorobenzene":"ゲーム：クロロベンゼン＋塩素＋加熱の1回。\n実際：塩素化を繰り返して、塩素を4つ導入します。",
+ "tcp":"ゲーム：テトラクロロベンゼン＋NaOHの1回。\n実際：テトラクロロベンゼンの塩基による加水分解で作ります。",
+ "chloroaceticacid":"ゲーム：酢酸＋塩素の1回。\n実際：触媒（赤リンなど）を使って塩素化します。",
+ "t245":"ゲーム：TCP＋クロロ酢酸＋NaOHの1回。\n実際：塩基性条件でのエーテル化（ウィリアムソン型）です。",
+ "tcdd":"ゲーム：TCP2枚＋過熱の1回。\n実際：意図して合成される物質ではありません。塩素化フェノールを高温で扱う工程で副生することがあり、これが実際の事故の原因になりました。"});
 function showStructure(card){
   const key=card.mode||card.id;
-  const base=(COMPOUNDS.find(c=>c.id===card.id)||REAGENTS.find(r=>r.id===card.id)||NAOH_MODES.find(r=>r.id===key)||HEAT_MODES.find(r=>r.id===key)||{});
+  const base=(COMPOUNDS.find(c=>c.id===card.id)||REAGENTS.find(r=>r.id===card.id)||NAOH_MODES.find(r=>r.id===key)||HEAT_MODES.find(r=>r.id===key)||HAL_MODES.find(r=>r.id===key)||{});
   const info=card.category==="main"
     ? (base.kind==="polymer"?`RANK ${base.rank} ／ 反撃 ${base.counterDmg}DMG（高分子）`
       :base.kind==="amino"?`アミノ酸 Lv.${base.lv} ／ CLASS ${base.cls}（化合物と一緒に攻撃に出すと、ダメージはそのままで有効Lvが+${base.cls}。単独でも Lv.${base.lv} の攻撃ができる）`
@@ -2143,8 +2477,8 @@ function buildCardElement(card,options={}){
   }
   let kindClass="sub-card";
   if(card.category==="main") kindClass=card.kind==="polymer"?`polymer-card rank-${card.rank}`:card.kind==="amino"?`amino-card lv-${card.lv}`:`lv-${card.lv}`;
-  el.className=`card ${kindClass} ${card.acted?"acted":""} ${isSelected?selectionClass:""} ${isCpu?"cpu-card":""}`.trim();
-  const mode=card.mode&&(NAOH_MODES.find(m=>m.id===card.mode)||HEAT_MODES.find(m=>m.id===card.mode));
+  el.className=`card ${kindClass} ${card.acted?"acted":""} ${isSelected?selectionClass:""} ${isCpu?"cpu-card":""} ${(!isCpu&&game&&game.story&&game.story.act===2&&card.category==="main"&&game.story.des.includes(card.id))?"story-des":""}`.trim();
+  const mode=card.mode&&(NAOH_MODES.find(m=>m.id===card.mode)||HEAT_MODES.find(m=>m.id===card.mode)||HAL_MODES.find(m=>m.id===card.mode));
   if(mode) card={...card,name:mode.name,formula:mode.formula,emoji:mode.emoji};
   if(card.fixed) card={...card,name:"📌"+card.name};
   const body=`<div class="emoji">${card.emoji}</div><div class="name">${card.name}</div><div class="formula">${card.formula}</div>`;
@@ -2185,8 +2519,8 @@ function renderAll(){
   }
   $("playerHpText").textContent=game.playerHP;
   $("cpuHpText").textContent=game.cpuHP;
-  $("playerHpBar").style.width=`${game.playerHP}%`;
-  $("cpuHpBar").style.width=`${game.cpuHP}%`;
+  $("playerHpBar").style.width=`${Math.max(0,Math.min(100,game.playerHP))}%`;
+  $("cpuHpBar").style.width=`${Math.max(0,Math.min(100,game.cpuHP))}%`;
   $("turnText").textContent=game.turn;
   $("cpuFieldCount").textContent=`${game.cpuField.length} / ${MAX_FIELD}`;
   fillGrid("cpuFieldGrid",game.cpuField,"CPUの場に化合物はありません",()=>({isCpu:true}));
@@ -2222,6 +2556,12 @@ function updateControlsUI(){
     $("naohMode").value=naoh.mode||"naoh";
   }
   const heat=game.mode==="normal"&&sel.find(c=>c.id==="heat");
+  const hal=game.mode==="normal"&&sel.find(c=>c.id==="bromine");
+  $("halPicker").style.display=hal?"flex":"none";
+  if(hal){
+    $("halMode").innerHTML=HAL_MODES.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+    $("halMode").value=hal.mode||"bromine";
+  }
   $("heatPicker").style.display=heat?"flex":"none";
   if(heat){
     $("heatMode").innerHTML=HEAT_MODES.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
@@ -2250,12 +2590,12 @@ function updateControlsUI(){
       :`${c.name} [Lv.${c.lv} / ${getDamageByLevel(c.lv)}DMG]`).concat(matched.heal?[`${matched.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
     preview.textContent=game.usedSynth?"このターンの合成は使用済みです":`✨ 反応成立：${matched.label} → ${out}`;
   } else if(plan&&plan.support){
-    preview.textContent=`⚔️ 攻撃可能：${plan.attacker.name} (${chrDmgText(game.chr,plan.attacker)}) ＋ ${plan.support.name} の支援 → 有効Lv.${plan.attacker.lv+plan.bonus+chrBuff(game.chr,plan.attacker).lv}`;
+    preview.textContent=`⚔️ 攻撃可能：${plan.attacker.name} (${chrDmgText(game.chr,plan.attacker)}) ＋ ${plan.support.name} の支援 → 有効Lv.${plan.attacker.lv+plan.bonus+chrBuff(game.chr,plan.attacker,game.flStreak).lv}`;
   } else if(sel.length===1&&sel[0].category==="main"){
     const c=sel[0];
     if(c.kind==="amino") preview.textContent=`🧬 アミノ酸 CLASS ${c.cls}：化合物と一緒に選ぶと有効Lv+${c.cls}。単独でも攻撃できます（${chrDmgText(game.chr,c)}）`;
     else if(c.kind==="polymer") preview.textContent=`🛡️ 防御シールド待機中：${c.name} (${getPolymerEffectText(c.rank,c.counterDmg)})`;
-    else if(!c.acted&&!game.usedAttack) preview.textContent=`⚔️ 攻撃可能：${c.name} (${chrDmgText(game.chr,c)})${chrBuff(game.chr,c).name?" ※研究員バフ適用":""}`;
+    else if(!c.acted&&!game.usedAttack) preview.textContent=`⚔️ 攻撃可能：${c.name} (${chrDmgText(game.chr,c)})${chrBuff(game.chr,c,game.flStreak).name?" ※研究員バフ適用"+(chrBuff(game.chr,c,game.flStreak).streak?`（連続${chrBuff(game.chr,c,game.flStreak).streak}）`:""):""}`;
     else preview.textContent="このターンの攻撃は使用済みです";
   } else {
     preview.textContent=sel.length>0?`場を選択中 (${sel.length}枚): ${sel.map(c=>c.name).join(" ＋ ")}`:"";
@@ -2265,6 +2605,7 @@ function updateControlsUI(){
   $("btnSynthesize").disabled=game.over||game.mode!=="normal"||!matched||game.usedSynth;
   const canAttack=!!plan;
   $("btnAttack").disabled=game.over||!canAttack;
+  updateStoryBar();
   $("btnRetreatMode").disabled=game.over||(game.playerField.length===0&&game.mode!=="retreat");
   $("btnConfirmRetreat").disabled=game.over||sel.length===0;
   $("btnExchangeMode").disabled=game.over||game.usedExchange;
@@ -2275,6 +2616,7 @@ renderRecipeTable();
 renderMyReagents();
 initGame();
 renderChars();
+renderCpuGrid();
 restoreLast();
 </script>
 <script>
@@ -2394,15 +2736,18 @@ function onMessage(m){
   } else if(m.t==="hp"){
     game.cpuHP=hpValue(m.hp);
     renderAll();
+    checkVictoryState();
   } else if(m.t==="attack"&&!game.over&&!net.myTurn){
     const o=COMPOUNDS.find(c=>c.id===m.id&&(c.kind==="molecule"||c.kind==="amino"));
     if(!o) return;
     const a=createMainCard(o);
     const bonus=Math.max(0,Math.min(5,m.bonus|0));
-    const cbf=chrBuff(String(m.chr||""),a);
+    const cbf=chrBuff(String(m.chr||""),a,Math.max(0,Math.min(5,m.stk|0)));
     a.effLv=a.lv+bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf; if(bonus) a.supName=String(m.sup||"アミノ酸").slice(0,20);
     notifyAttack("相手",a);
     const theirPolys=(Array.isArray(m.polys)?m.polys:[]).slice(0,MAX_FIELD).map(id=>COMPOUNDS.find(c=>c.id===id&&c.kind==="polymer")).filter(Boolean).map(o=>createMainCard(o));
+    let weed="";
+    if(a.id==="t245"){ const k=weedKill(game.playerField); if(k){ weed=k.name; addLog(`🌾 相手の${a.name}があなたの ${k.name} を枯らして消した！`,"dmg"); showFx("attack",`🌾 ${k.name}が枯らされた`); } }
     const res=resolveAttackWithPolymerDefense(a,game.playerField,"CPU",theirPolys,{def:game.chr,atk:String(m.chr||"")}), blocked=res.blocked;
     game.playerField=removePolymers(game.playerField,"あなた");
     game.selectedFieldUids=game.selectedFieldUids.filter(u=>game.playerField.some(c=>c.uid===u));
@@ -2411,9 +2756,10 @@ function onMessage(m){
       game.playerHP=Math.max(0,game.playerHP-dmg);
       showFx("damage",`あなたに -${dmg}`);
       addLog(`相手の ${a.name} (Lv.${a.lv}) が攻撃！ ${dmg} ダメージ！`,"dmg");
+      if(a.id==="tcdd"){ game.dot=2; addLog("☠️ ダイオキシンの余韻：あなたは次の2ターン、ターン開始時に5ダメージ。","dmg"); }
       checkVictoryState();
     }
-    send({t:"result",defenderHP:game.playerHP,attackerHP:game.cpuHP,blocked,cbId:res.cb?res.cb.id:null});
+    send({t:"result",defenderHP:game.playerHP,attackerHP:game.cpuHP,blocked,cbId:res.cb?res.cb.id:null,weed,dot:!blocked&&a.id==="tcdd"});
     renderAll();
   } else if(m.t==="result"&&net.pending){
     net.pending=false;
@@ -2432,6 +2778,8 @@ function onMessage(m){
       addLog("攻撃は相手の高分子シールドに防がれた。","shield");
       if(before>game.playerHP) showFx("damage",`あなたに -${before-game.playerHP}`);
     } else { showFx("damage","相手にダメージ！"); addLog("攻撃が命中した！","dmg"); }
+    if(m.weed) addLog(`🌾 あなたの2,4,5-Tが相手の ${String(m.weed).slice(0,30)} を枯らして消した！`,"dmg");
+    if(m.dot) addLog("☠️ ダイオキシンの余韻：相手は次の2ターン、ターン開始時に5ダメージ。","dmg");
     checkVictoryState();
     renderAll();
   } else if(m.t==="end"&&!net.myTurn&&!game.over){
@@ -2441,6 +2789,12 @@ function onMessage(m){
     game.turn=Math.max(1,m.turn|0)+(net.isHost?1:0);
     addLog("あなたのターンです。","sys");
     showFx("attack","あなたのターン！");
+    if((game.dot|0)>0){
+      game.dot--;
+      game.playerHP=Math.max(0,game.playerHP-5);
+      showFx("damage","☠️ 余韻 あなたに -5"); addLog("☠️ ダイオキシンの余韻で 5 ダメージ！","dmg");
+      checkVictoryState();
+    }
     renderAll();
   }
 }
@@ -2452,19 +2806,21 @@ executeAttack=function(){
   const plan=getAttackPlan(getSelectedFieldCards());
   if(!plan) return;
   const a=plan.attacker, sup=plan.support;
-  const cbf=chrBuff(game.chr,a);
+  const cbf=chrBuff(game.chr,a,game.flStreak);
   a.effLv=a.lv+plan.bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf; if(sup) a.supName=sup.name;
+  if(cbf.name&&chrOf(game.chr).stk) game.flThis=true;
   net.pendingHeal=cbf.heal;
   game.usedAttack=true; net.pending=true;
   game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
   game.selectedFieldUids=[];
   notifyAttack("あなた",a);
   renderAll();
-  send({t:"attack",id:a.id,chr:game.chr||"",bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id)});
+  send({t:"attack",id:a.id,chr:game.chr||"",stk:cbf.streak||0,bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id)});
 };
 endTurn=function(){
   if(!net.active) return solo.endTurn();
   if(game.over) return;
+  game.flStreak=game.flThis?(game.flStreak||0)+1:0; game.flThis=false;
   Object.assign(game,{mode:"normal",selectedFieldUids:[],selectedExchangeUids:[],usedAttack:false,usedSynth:false,usedExchange:false});
   while(game.mainHand.length<DRAW_MAIN_TARGET) game.mainHand.push(drawForHand());
   refillSub();
