@@ -480,6 +480,8 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
       <select id="heatMode" class="recipe-search" onchange="setHeatMode(this.value)"></select></label>
     <label id="halPicker" style="display:none;align-items:center;gap:6px;font-size:12px;font-weight:bold;width:100%">🧪 ハロゲンの種類
       <select id="halMode" class="recipe-search" onchange="setHalMode(this.value)"></select></label>
+    <label id="guessPicker" style="display:none;align-items:center;gap:6px;font-size:12px;font-weight:bold;width:100%"><span id="guessLabel"></span>
+      <select id="guessSel" class="recipe-search" onchange="setGuess(this.value)"></select></label>
     <button class="btn-green" id="btnSynthesize" onclick="executeSynthesize()" disabled>⚗️ 反応実行 (SYNTHESIZE)</button>
     <button class="btn-red" id="btnAttack" onclick="executeAttack()" disabled>⚔️ 攻撃 (ATTACK)</button>
     <button class="btn-amber" id="btnRetreatMode" onclick="toggleRetreatMode()">↩️ 研究・退却 (RETREAT)</button>
@@ -1296,7 +1298,7 @@ function createMainCard(o, synthesized=false){
 }
 function createSubCard(o){ return {uid:nextUid(),category:"sub",id:o.id,name:o.name,formula:o.formula,emoji:o.emoji}; }
 // ドロー不可（合成しても手札には引けない）：完全燃焼・糖類（グリコールアルデヒドは除く）・糖の誘導体
-const NO_DRAW=new Set(["deoxyribose","damp","dcmp","dgmp","dtmp","dna","combustion","sorbitol","sorbose","ketogulonicacid","ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","ionone","gluconicacid","nitrocellulose","acetylcellulose","alpha_glucose","beta_glucose","fructose","galactose","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"]);
+const NO_DRAW=new Set(["combustion","sorbitol","sorbose","ketogulonicacid","ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","ionone","gluconicacid","nitrocellulose","acetylcellulose","alpha_glucose","beta_glucose","fructose","galactose","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"]);
 const CPU_EXCL=new Set(["deoxyribose","damp","dcmp","dgmp","dtmp","dna"]);
 const MAIN_POOL=["benzene","ethylene","propene","acetylene","methanol","methane","ethane","propane"];
 const isBaseDraw = c => MAIN_POOL.includes(c.id);
@@ -1807,6 +1809,10 @@ function setHeatMode(mode){
   getSelectedFieldCards().filter(c=>c.id==="heat").forEach(c=>{ c.mode=mode; });
   renderAll();
 }
+function setGuess(v){
+  const p=getAttackPlan(getSelectedFieldCards()); if(!p) return;
+  p.attacker.guess=v===""?null:v; renderAll();
+}
 function setHalMode(mode){
   getSelectedFieldCards().filter(c=>c.id==="bromine").forEach(c=>{ c.mode=mode; });
   renderAll();
@@ -1848,6 +1854,31 @@ function executeSynthesize(){
   }
   renderAll();
 }
+// ===== p64: 化学の固有バフ（酸と塩基／不飽和度／鏡像異性体） =====
+const DOU={"methane":0,"ethane":0,"propane":0,"ethylene":1,"propene":1,"acetylene":2,"benzene":4,"methanol":0,"ethyleneoxide":1,"ethyleneglycol":0,"bromoethane":0,"ethanol":0,"acetaldehyde":1,"formaldehyde":1,"formicacid":1,"methylformate":1,"cumene":4,"nitrobenzene":5,"benzenesulfonicacid":4,"toluene":4,"styrene":5,"aceticacid":1,"diethylether":0,"phenol":4,"acetone":1,"methylacetate":1,"benzoicacid":5,"aniline":4,"pxylene":4,"ethylacetate":1,"aceticanhydride":2,"salicylicacid":5,"terephthalicacid":6,"parahydroxyazobenzene":9,"methylsalicylate":5,"acetylsalicylicacid":6,"tnt":7,"picricacid":7,"pnitrophenol":5,"paminophenol":4,"acetaminophen":5,"cyclohexane":1,"cyclohexene":2,"bromocyclohexane":1,"cyclohexanol":1,"cyclohexanone":2,"benzaldehyde":5,"hexanedial":2,"adipicacid":2,"hexanediimine":2,"hmda":0,"sulfanilicacid":4,"sulfanilamide":4,"allylbromide":1,"allylalcohol":1,"glycerol":0,"nitroglycerin":3,"oxylene":4,"phthalicacid":6,"phthalicanhydride":7,"maleicanhydride":4,"butadiene":2,"isoprene":2,"naphthalene":7,"naphthol":7,"sudan1":12,"orange2":12,"dimethylaniline":4,"anthranilicacid":5,"methylorange":9,"methylred":10,"acrylonitrile":3,"glycine":1,"alanine":1,"asparticacid":2,"betaalanine":1,"serine":1,"threonine":1,"cinnamicacid":6,"phenylalanine":5,"glycolaldehyde":1,"alpha_glucose":1,"beta_glucose":1,"fructose":1,"galactose":1,"gluconicacid":1,"sorbitol":0,"sorbose":1,"ketogulonicacid":2,"ascorbicacid":3,"methylnaphthalene":7,"menadione":8,"picoline":4,"niacin":5,"nicotinamide":5,"isobutyraldehyde":1,"pantolactone":2,"pantothenicacid":2,"hydroxypicoline":4,"pyridoxine":4,"citral":3,"ionone":4,"retinol":6,"maltose":2,"cellobiose":2,"trehalose":2,"sucrose":2,"lactose":2,"lacticacid":1,"divinylbenzene":6,"trimethylamine":0,"vinylchloride":1,"chloroprene":2,"acrylicacid":2,"mma":2,"urea":1,"caprolactam":2,"bisphenola":8,"chlorobenzene":4,"tetrachlorobenzene":4,"tcp":4,"chloroaceticacid":1,"t245":5,"tcdd":9,"deoxyribose":1,"adenine":6,"cytosine":4,"guanine":6,"thymine":4,"damp":7,"dcmp":5,"dgmp":7,"dtmp":5,"valine":1,"asparagine":2,"glutamicacid":2,"glutamine":2,"proline":2,"lysine":1,"tyrosine":5};
+const CHIRAL={"lacticacid":1,"alanine":1,"asparticacid":1,"serine":1,"threonine":2,"phenylalanine":1,"valine":1,"asparagine":1,"glutamicacid":1,"glutamine":1,"proline":1,"lysine":1,"tyrosine":1,"alpha_glucose":5,"beta_glucose":5,"fructose":4,"galactose":5,"gluconicacid":4,"sorbitol":4,"sorbose":4,"ketogulonicacid":3,"ascorbicacid":2,"maltose":10,"cellobiose":10,"trehalose":10,"sucrose":9,"lactose":10,"deoxyribose":3,"pantolactone":1,"pantothenicacid":1,"damp":3,"dcmp":3,"dgmp":3,"dtmp":3};
+const ACID=new Set(["formicacid", "aceticacid", "benzoicacid", "salicylicacid", "terephthalicacid", "acetylsalicylicacid", "picricacid", "phenol", "benzenesulfonicacid", "adipicacid", "phthalicacid", "acrylicacid", "cinnamicacid", "lacticacid", "gluconicacid", "ketogulonicacid", "ascorbicacid", "chloroaceticacid", "pantothenicacid", "pnitrophenol", "tcp", "t245", "naphthol", "damp", "dcmp", "dgmp", "dtmp", "maleicanhydride", "phthalicanhydride", "aceticanhydride", "bisphenola"]), BASE=new Set(["aniline", "dimethylaniline", "trimethylamine", "hmda", "picoline", "paminophenol", "hydroxypicoline", "pyridoxine", "adenine", "cytosine", "guanine", "hexanediimine", "sulfanilamide", "nicotinamide"]), AMPH=new Set(["glycine", "alanine", "asparticacid", "betaalanine", "serine", "threonine", "phenylalanine", "valine", "asparagine", "glutamicacid", "glutamine", "proline", "lysine", "tyrosine", "anthranilicacid", "sulfanilicacid", "niacin"]);
+const guessKind=c=>(c&&c.category==="main"&&(c.kind==="molecule"||c.kind==="amino")&&DOU[c.id]!==undefined)?((CHIRAL[c.id]|0)>0?"iso":"dou"):null;
+const guessAnswer=c=>guessKind(c)==="iso"?Math.pow(2,CHIRAL[c.id]):DOU[c.id];
+const guessOptions=k=>k==="iso"?Array.from({length:10},(_,i)=>Math.pow(2,i+1)):Array.from({length:13},(_,i)=>i);
+const guessBonus=a=>{ const k=guessKind(a); return k&&a.guess!=null&&a.guess!==""&&Number(a.guess)===guessAnswer(a)?(k==="iso"?5:2):0; };
+function neutralBonus(a,field){
+  const isA=ACID.has(a.id)||AMPH.has(a.id), isB=BASE.has(a.id)||AMPH.has(a.id);
+  if(!isA&&!isB) return 0;
+  return field.some(c=>c.uid!==a.uid&&c.category==="main"&&((isA&&(BASE.has(c.id)||AMPH.has(c.id)))||(isB&&(ACID.has(c.id)||AMPH.has(c.id)))))?5:0;
+}
+const acidTag=c=>AMPH.has(c.id)?"両性":ACID.has(c.id)?"酸性":BASE.has(c.id)?"塩基性":"";
+function guessLog(a,gb,nb){
+  const k=guessKind(a); let t="";
+  if(k&&a.guess!=null&&a.guess!==""){
+    const ans=guessAnswer(a);
+    t+=k==="iso"
+      ?` 🧬 鏡像異性体の数：予想${a.guess}／正解${ans}（不斉炭素${CHIRAL[a.id]}個→2^${CHIRAL[a.id]}通り）${gb?"→的中！+5":""}`
+      :` 🔬 不飽和度：予想${a.guess}／正解${ans}（(2C+2+N−H−X)÷2）${gb?"→的中！+2":""}`;
+  }
+  if(nb) t+=" ⚗️ 酸と塩基の中和ボーナス+5";
+  return t;
+}
 function getAttackPlan(sel){
   if(game.over||game.mode!=="normal"||game.usedAttack) return null;
   const ok=c=>c.category==="main"&&(c.kind==="molecule"||c.kind==="amino")&&!c.acted;
@@ -1887,6 +1918,7 @@ function executeAttack(){
   notifyAttack("あなた",a);
   game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
   game.selectedFieldUids=[];
+  const gb=guessBonus(a), nb=neutralBonus(a,game.playerField);
   if(a.id==="t245"){
     const k=weedKill(game.cpuField);
     if(k){ showFx("attack",`🌾 枯葉剤！ ${k.name}を枯らした`); addLog(`🌾 ${a.name}が相手の場の最高カード ${k.name} (${k.kind==="polymer"?"RANK "+k.rank:"Lv."+k.lv}) を枯らして消した！`,"dmg"); }
@@ -1895,10 +1927,10 @@ function executeAttack(){
   const blocked=resolveAttackWithPolymerDefense(a,game.cpuField,"PLAYER",game.playerField,{atk:game.chr}).blocked;
   game.cpuField=removePolymers(game.cpuField,"CPU");
   if(!blocked){
-    const dmg=sd?(des?getDamageByLevel(a.lv)+cbf.dmg+10:0):getDamageByLevel(a.lv)+cbf.dmg+mBonus();
+    const dmg=sd?(des?getDamageByLevel(a.lv)+cbf.dmg+10+gb+nb:0):getDamageByLevel(a.lv)+cbf.dmg+mBonus()+gb+nb;
     game.cpuHP=Math.max(0,game.cpuHP-dmg);
     showFx("damage",dmg?`CPUに -${dmg}`:"指定化合物ではない…ダメージ0");
-    addLog(sd&&!des?`攻撃：${a.name} は指定化合物ではないため、ダメージが入らない！`:`攻撃：${a.name} (Lv.${a.lv}) でCPUに ${dmg} ダメージ！${cbf.dmg?`（バフ+${cbf.dmg}込み）`:""}${des?"（指定化合物+10・盾3レベル上まで貫通）":""}`,"dmg");
+    addLog(sd&&!des?`攻撃：${a.name} は指定化合物ではないため、ダメージが入らない！`:`攻撃：${a.name} (Lv.${a.lv}) でCPUに ${dmg} ダメージ！${cbf.dmg?`（バフ+${cbf.dmg}込み）`:""}${des?"（指定化合物+10・盾3レベル上まで貫通）":""}${guessLog(a,gb,nb)}`,"dmg");
     if(a.id==="tcdd"){ game.cpuDot=2; addLog("☠️ ダイオキシンの余韻：相手は次の2ターン、ターン開始時に5ダメージ。","dmg"); }
     checkVictoryState();
   }
@@ -2561,8 +2593,8 @@ function showStructure(card){
   const base=(COMPOUNDS.find(c=>c.id===card.id)||REAGENTS.find(r=>r.id===card.id)||NAOH_MODES.find(r=>r.id===key)||HEAT_MODES.find(r=>r.id===key)||HAL_MODES.find(r=>r.id===key)||{});
   const info=card.category==="main"
     ? (base.kind==="polymer"?`RANK ${base.rank} ／ 反撃 ${base.counterDmg}DMG（高分子）`
-      :base.kind==="amino"?`アミノ酸 Lv.${base.lv} ／ CLASS ${base.cls}（化合物と一緒に攻撃に出すと、ダメージはそのままで有効Lvが+${base.cls}。単独でも Lv.${base.lv} の攻撃ができる）`
-      :`Lv.${base.lv} ／ ${getDamageByLevel(base.lv)}DMG${isPiercing(base)?" ／ 防御貫通":""}`)
+      :base.kind==="amino"?`アミノ酸 Lv.${base.lv} ／ CLASS ${base.cls}（化合物と一緒に攻撃に出すと、ダメージはそのままで有効Lvが+${base.cls}。単独でも Lv.${base.lv} の攻撃ができる）／ 両性`
+      :`Lv.${base.lv} ／ ${getDamageByLevel(base.lv)}DMG${isPiercing(base)?" ／ 防御貫通":""}${acidTag(base)?` ／ ${acidTag(base)}（反対の性質のカードが場にあると+5）`:""}`)
     : "試薬・サブカード";
   $("structTitle").textContent=`${card.emoji} ${card.name}`;
   $("structFormula").textContent=card.formula;
@@ -2683,6 +2715,15 @@ function updateControlsUI(){
   if(heat){
     $("heatMode").innerHTML=HEAT_MODES.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
     $("heatMode").value=heat.mode||"heat";
+  }
+  { const gk=plan&&guessKind(plan.attacker), gp=$("guessPicker");
+    gp.style.display=gk?"flex":"none";
+    if(gk){
+      const a=plan.attacker, nb=neutralBonus(a,game.playerField.filter(c=>!game.selectedFieldUids.includes(c.uid)));
+      $("guessLabel").textContent=(gk==="iso"?"🧬 鏡像異性体の数を予想（当たると+5）":"🔬 不飽和度を予想（当たると+2）")+(nb?" ／ ⚗️中和+5":"");
+      $("guessSel").innerHTML=`<option value="">予想なし</option>`+guessOptions(gk).map(v=>`<option value="${v}">${v}</option>`).join("");
+      $("guessSel").value=a.guess==null?"":String(a.guess);
+    }
   }
   const matched=game.mode==="normal"?findMatchingRecipe():null;
   const options=matched?matchingRecipes():[];
@@ -2859,6 +2900,8 @@ function onMessage(m){
     if(!o) return;
     const a=createMainCard(o);
     const bonus=Math.max(0,Math.min(5,m.bonus|0));
+    a.guess=String(m.gs==null?"":m.gs).slice(0,5);
+    const gb=guessBonus(a), nb=neutralBonus(a,(Array.isArray(m.fld)?m.fld:[]).slice(0,8).map(id=>COMPOUNDS.find(c=>c.id===id&&(c.kind==="molecule"||c.kind==="amino"))).filter(Boolean).map(o=>createMainCard(o)));
     const cbf=chrBuff(String(m.chr||""),a,Math.max(0,Math.min(5,m.stk|0)));
     a.effLv=a.lv+bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf; if(bonus) a.supName=String(m.sup||"アミノ酸").slice(0,20);
     notifyAttack("相手",a);
@@ -2870,14 +2913,14 @@ function onMessage(m){
     game.playerField=removePolymers(game.playerField,"あなた");
     game.selectedFieldUids=game.selectedFieldUids.filter(u=>game.playerField.some(c=>c.uid===u));
     if(!blocked){
-      const dmg=getDamageByLevel(a.lv)+cbf.dmg;
+      const dmg=getDamageByLevel(a.lv)+cbf.dmg+gb+nb;
       game.playerHP=Math.max(0,game.playerHP-dmg);
       showFx("damage",`あなたに -${dmg}`);
-      addLog(`相手の ${a.name} (Lv.${a.lv}) が攻撃！ ${dmg} ダメージ！`,"dmg");
+      addLog(`相手の ${a.name} (Lv.${a.lv}) が攻撃！ ${dmg} ダメージ！${gb||nb?`（${gb?`予想的中+${gb} `:""}${nb?"中和+5":""}）`:""}`,"dmg");
       if(a.id==="tcdd"){ game.dot=2; addLog("☠️ ダイオキシンの余韻：あなたは次の2ターン、ターン開始時に5ダメージ。","dmg"); }
       checkVictoryState();
     }
-    send({t:"result",defenderHP:game.playerHP,attackerHP:game.cpuHP,blocked,cbId:res.cb?res.cb.id:null,weed,dot:!blocked&&a.id==="tcdd"});
+    send({t:"result",defenderHP:game.playerHP,attackerHP:game.cpuHP,blocked,cbId:res.cb?res.cb.id:null,weed,dot:!blocked&&a.id==="tcdd",gb:!blocked?gb:0,nb:!blocked?nb:0,ans:guessKind(a)?guessAnswer(a):null});
     renderAll();
   } else if(m.t==="result"&&net.pending){
     net.pending=false;
@@ -2897,6 +2940,7 @@ function onMessage(m){
       if(before>game.playerHP) showFx("damage",`あなたに -${before-game.playerHP}`);
     } else { showFx("damage","相手にダメージ！"); addLog("攻撃が命中した！","dmg"); }
     if(m.weed) addLog(`🌾 あなたの2,4,5-Tが相手の ${String(m.weed).slice(0,30)} を枯らして消した！`,"dmg");
+    if(m.gb||m.nb||m.ans!=null) addLog(`🔬 ${m.ans!=null?`正解は${m.ans}。`:""}${m.gb?`予想的中+${m.gb} `:""}${m.nb?"⚗️中和ボーナス+5":""}`,"sys");
     if(m.dot) addLog("☠️ ダイオキシンの余韻：相手は次の2ターン、ターン開始時に5ダメージ。","dmg");
     checkVictoryState();
     renderAll();
@@ -2933,7 +2977,7 @@ executeAttack=function(){
   game.selectedFieldUids=[];
   notifyAttack("あなた",a);
   renderAll();
-  send({t:"attack",id:a.id,chr:game.chr||"",stk:cbf.streak||0,bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id),nuc:game.playerField.filter(c=>["damp","dtmp","dgmp","dcmp"].includes(c.id)).map(c=>c.id)});
+  send({t:"attack",id:a.id,chr:game.chr||"",stk:cbf.streak||0,bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id),nuc:game.playerField.filter(c=>["damp","dtmp","dgmp","dcmp"].includes(c.id)).map(c=>c.id),gs:a.guess==null?"":String(a.guess),fld:game.playerField.filter(c=>c.category==="main"&&(c.kind==="molecule"||c.kind==="amino")).map(c=>c.id).slice(0,8)});
 };
 endTurn=function(){
   if(!net.active) return solo.endTurn();
