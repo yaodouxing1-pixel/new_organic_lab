@@ -336,6 +336,10 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
     <div class="rs-grid" id="rsGrid"></div>
     <p id="rsInfo"></p>
   </section>
+  <section class="lab-panel"><span class="lab-tag">SPECIAL</span>
+    <p class="lab-note">🌟 とくべつモード：HP150／試薬は全種類から好きなだけ場に出せる／合成して引けるのはLv3（ランク2）まで。段位バトルとオンライン対戦（ルーム作成側が選択）に適用</p>
+    <button class="btn-amber" id="specialBtn" onclick="toggleSpecial()">🌟 とくべつモード：OFF</button>
+  </section>
   <section class="lab-panel"><span class="lab-tag">EXPERIMENT</span>
     <p class="lab-note">好きな段位に挑戦できます。ストーリーは下のパネルから ／ カード長押しで構造式</p>
     <div class="cpu-grid" id="cpuGrid">
@@ -370,11 +374,11 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
   <div id="attackNotice" role="status" style="display:none;padding:8px 12px;border-radius:8px;border:1px solid #fb7185;background:#4f1422;font-weight:bold;font-size:13px;"></div>
   <div class="status-grid">
     <div class="hp-card">
-      <div class="hp-top"><strong class="you">PLAYER (YOU)</strong><span id="chrLine"></span><span class="hpwrap">HP <strong id="playerHpText">100</strong> / 100</span><span id="dealtLine" style="display:none">与ダメージ累計 <strong id="dealtText">0</strong> pt</span></div>
+      <div class="hp-top"><strong class="you">PLAYER (YOU)</strong><span id="chrLine"></span><span class="hpwrap">HP <strong id="playerHpText">100</strong> / <span id="playerMaxText">100</span></span><span id="dealtLine" style="display:none">与ダメージ累計 <strong id="dealtText">0</strong> pt</span></div>
       <div class="hp-track" id="playerHpTrack"><div class="hp-fill" id="playerHpBar" style="width:100%"></div></div>
     </div>
     <div class="hp-card">
-      <div class="hp-top"><strong class="cpu">CPU LAB</strong><span class="hpwrap">HP <strong id="cpuHpText">100</strong> / 100</span><span id="noHpLine" style="display:none">🔬 HPなし</span></div>
+      <div class="hp-top"><strong class="cpu">CPU LAB</strong><span class="hpwrap">HP <strong id="cpuHpText">100</strong> / <span id="cpuMaxText">100</span></span><span id="noHpLine" style="display:none">🔬 HPなし</span></div>
       <div class="hp-track" id="cpuHpTrack"><div class="hp-fill cpu" id="cpuHpBar" style="width:100%"></div></div>
     </div>
     <div class="turn-badge"><span>TURN</span><strong id="turnText">1</strong></div>
@@ -509,7 +513,7 @@ button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-we
 </section>
 <section class="panel">
   <div class="panel-header">
-    <div class="panel-title">SUB HAND（試薬・触媒・加熱・重合） <span class="count-pill" id="subHandCount">0 / 10 (退却上限 12)</span></div>
+    <div class="panel-title"><span id="subTitle">SUB HAND（試薬・触媒・加熱・重合）</span> <span class="count-pill" id="subHandCount">0 / 10 (退却上限 12)</span></div>
     <span class="hint-text">クリックで場に出して化合物と反応・加熱・重合させる</span>
   </div>
   <div class="card-grid sub-grid" id="subHandGrid"></div>
@@ -938,6 +942,21 @@ const RECIPES = [
   R(C,["polyvinylalcohol","formaldehyde"],["vinylon"],"PVAのアセタール化（ビニロン合成）")
 ];
 
+// ===== p67: サリゲニン・サリシン =====
+COMPOUNDS.push(
+  M("saligenin","サリゲニン（サリチルアルコール）","HOC₆H₄CH₂OH",5,"🌿"),
+  M("salicin","サリシン","C₁₃H₁₈O₇",12,"🌳")
+);
+RECIPES.push(
+  R("AROMATIC",["phenol","formaldehyde","naoh"],["saligenin"],"フェノールのヒドロキシメチル化（サリゲニン）"),
+  R("AROMATIC",["saligenin","beta_glucose","phosphoric_cat"],["salicin"],"グリコシド化（サリシン）")
+);
+Object.assign(STRUCT,{
+ "saligenin":"ベンゼン環に –OH と –CH₂OH が隣り合ってついた構造（o-ヒドロキシベンジルアルコール）",
+ "salicin":"サリゲニンのベンジル位の –OH に、β-グルコースが結合したβ-グルコシド（配糖体）"
+});
+
+
 // ===== p62: DNA系・アミノ酸追加 =====
 COMPOUNDS.push(
   M("deoxyribose","2-デオキシリボース","C₅H₁₀O₄",5,"🍬"),
@@ -1088,7 +1107,7 @@ function calcRating(R,opp,win){
   return d;
 }
 function recordResult(win){
-  if(game&&(game.story||game.marathon)) return;
+  if(game&&(game.story||game.marathon||game.special)) return;
   { const m=/^d(\d)$/.exec(difficulty); if(win&&m&&!game.tutorial&&!(typeof net!=="undefined"&&net.active)) unlockTier(+m[1]+1); }
   if(!profile) return;
   const online=typeof net!=="undefined"&&net.active;
@@ -1272,14 +1291,21 @@ function renderChars(){
   const r=chrOf(myChar);
   $("rsInfo").innerHTML=r?`<b>${r.name}</b>（${r.label}の攻撃に +${r.dmg}）<br>${!r.lv&&!r.heal?"固有バフ：なし":`固有バフ「${r.uname}」：`}${r.lv?`盾判定の有効Lv+${r.lv}`:""}${r.lv&&r.heal?"、":""}${r.heal?`攻撃のたびHP+${r.heal}回復`:""}${r.note?(r.lv||r.heal?"、":"")+r.note:""}`:"研究員を選ぶと、得意な化合物の攻撃が強くなります。もう一度押すと外せます。";
 }
-let researchMode=false, marathonMode=false;
+let researchMode=false, marathonMode=false, specialMode=false, specialPref=false;
+function toggleSpecial(){
+  specialPref=!specialPref; const b=$("specialBtn");
+  b.textContent="🌟 とくべつモード："+(specialPref?"ON":"OFF"); b.classList.toggle("btn-green",specialPref); b.classList.toggle("btn-amber",!specialPref);
+}
+const specialOK=c=>!c||!game||!game.special||(c.kind==="polymer"?(c.rank||0)<=2:(c.lv||0)<=3);
+const unlockedOK=()=>game.unlocked.filter(id=>specialOK(COMPOUNDS.find(c=>c.id===id)));
+const shelfCards=()=>REAGENTS.map(r=>({...createSubCard(r),fixed:true,shelf:true}));
 const exLimit=()=>game&&game.marathon?4:EXCHANGE_LIMIT;
 const mBonus=()=>game&&game.marathon?5*Math.floor((game.turn-1)/5):0;
 function startMarathon(){ window._mara=true; startGame("d6"); }
 function startGame(level,research=false){
   if(!tutGate("start",level)) return;
   if(!window._sb) storyCtx=null;
-  difficulty=level; researchMode=research; marathonMode=!!window._mara&&!research; window._mara=false; tut._starting=true; initGame(); tut._starting=false;
+  difficulty=level; researchMode=research; marathonMode=!!window._mara&&!research; specialMode=specialPref&&!research&&!marathonMode&&!window._sb&&!tut.active; window._mara=false; tut._starting=true; initGame(); tut._starting=false;
   $("home").style.display="none"; window.scrollTo(0,0);
   if(tut.active) tutOnStart();
 }
@@ -1298,11 +1324,12 @@ function createMainCard(o, synthesized=false){
 }
 function createSubCard(o){ return {uid:nextUid(),category:"sub",id:o.id,name:o.name,formula:o.formula,emoji:o.emoji}; }
 // ドロー不可（合成しても手札には引けない）：完全燃焼・糖類（グリコールアルデヒドは除く）・糖の誘導体
-const NO_DRAW=new Set(["combustion","sorbitol","sorbose","ketogulonicacid","ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","ionone","gluconicacid","nitrocellulose","acetylcellulose","alpha_glucose","beta_glucose","fructose","galactose","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"]);
+const NO_DRAW=new Set(["salicin","combustion","sorbitol","sorbose","ketogulonicacid","ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","ionone","gluconicacid","nitrocellulose","acetylcellulose","alpha_glucose","beta_glucose","fructose","galactose","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"]);
 const CPU_EXCL=new Set(["deoxyribose","damp","dcmp","dgmp","dtmp","dna"]);
 const MAIN_POOL=["benzene","ethylene","propene","acetylene","methanol","methane","ethane","propane"];
 const isBaseDraw = c => MAIN_POOL.includes(c.id);
 function drawOneMain(unlocked=[],exclude=[]){
+  unlocked=unlocked.filter(id=>specialOK(COMPOUNDS.find(c=>c.id===id)));
   let pool=COMPOUNDS.filter(c=>isBaseDraw(c)||unlocked.includes(c.id));
   const fresh=pool.filter(c=>!exclude.includes(c.id));
   if(fresh.length) pool=fresh;
@@ -1311,13 +1338,14 @@ function drawOneMain(unlocked=[],exclude=[]){
   return createMainCard(weightedPick(pool,weights),false);
 }
 function drawUnlockedMain(){
-  const id=game.unlocked[Math.floor(Math.random()*game.unlocked.length)];
+  const L=unlockedOK(); if(!L.length) return drawOneMain();
+  const id=L[Math.floor(Math.random()*L.length)];
   const card=createMainCard(COMPOUNDS.find(c=>c.id===id),false);
   card.fromUnlocked=true;
   return card;
 }
 function drawForHand(){
-  if(game.unlocked.length&&!game.mainHand.some(c=>c.fromUnlocked)) return drawUnlockedMain();
+  if(unlockedOK().length&&!game.mainHand.some(c=>c.fromUnlocked)) return drawUnlockedMain();
   return drawOneMain(game.unlocked);
 }
 // 試薬のドロー確率＝使われるレシピ数の平方根（NaOH/加熱/塩素などモード違いは基本試薬にまとめて数える）
@@ -1338,6 +1366,7 @@ function drawOneSub(exclude=[]){
 const myReagents=[];
 function createFixedCard(id){ return {...createSubCard(REAGENTS.find(r=>r.id===id)),fixed:true}; }
 function refillSub(){
+  if(game.special){ if(!game.subHand.length||!game.subHand[0].shelf) game.subHand=shelfCards(); return 0; }
   let n=0;
   game.myReagents.forEach(id=>{
     if(!game.subHand.some(c=>c.fixed&&c.id===id)&&game.subHand.length<RETREAT_SUB_CAP){ game.subHand.push(createFixedCard(id)); n++; }
@@ -1363,7 +1392,7 @@ function getPolymerEffectText(rank,counterDmg){ return `無効:${rank===1?"Lv.1"
 
 function initGame(){
   if(tut.active&&!tut._starting){ tutNudge(); return; }
-  game={research:researchMode,marathon:marathonMode,maxHP:marathonMode?500:100,playerHP:marathonMode?500:100,cpuHP:researchMode?1e6:(marathonMode?500:100),turn:1,over:false,mode:"normal",usedExchange:false,usedAttack:false,usedSynth:false,unlocked:[],playerField:[],mainHand:[],subHand:[],selectedFieldUids:[],selectedExchangeUids:[],cpuField:[],cpuHand:[],myReagents:[...myReagents]};
+  game={research:researchMode,marathon:marathonMode,special:specialMode&&!marathonMode&&!researchMode,maxHP:marathonMode?500:(specialMode&&!researchMode?150:100),playerHP:marathonMode?500:(specialMode&&!researchMode?150:100),cpuHP:researchMode?1e6:(marathonMode?500:(specialMode?150:100)),turn:1,over:false,mode:"normal",usedExchange:false,usedAttack:false,usedSynth:false,unlocked:[],playerField:[],mainHand:[],subHand:[],selectedFieldUids:[],selectedExchangeUids:[],cpuField:[],cpuHand:[],myReagents:[...myReagents]};
   game.story=storyCtx?{...storyCtx}:null;
   if(game.story&&game.story.act===1){ game.myReagents=game.story.kit.slice(); game.cpuHP=1e6; }
   game.seenCpu=game.cpuHP; game.chr=myChar;
@@ -1658,7 +1687,7 @@ const FX_THEME_IDS={
   flame:["combustion","methane","ethane","propane","methanol","ethanol","diethylether","acetylene","ethyleneoxide","cyclohexane","acetaldehyde","acetone","methylformate","methylacetate","ethylacetate","cyclohexanone"],
   acid:["formicacid","aceticacid","benzoicacid","salicylicacid","lacticacid","acrylicacid","phthalicacid","sulfanilicacid","benzenesulfonicacid","anthranilicacid","maleicanhydride","phthalicanhydride","aceticanhydride"],
   resin:["alkyd","pmma","polycarbonate","phenolresin","urearesin","abs","pvc","polystyrene","polyethylene","polypropylene","polyvinylacetate","pla","crosslinkedps","pssa","cation_resin","anion_resin","chloromethylps","sap","polyacrylicacid"],
-  medic:["adenine","cytosine","guanine","thymine","damp","dcmp","dgmp","dtmp","dna","ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","acetylsalicylicacid","acetaminophen","sulfanilamide","methylsalicylate","paminophenol"],
+  medic:["saligenin","salicin","adenine","cytosine","guanine","thymine","damp","dcmp","dgmp","dtmp","dna","ascorbicacid","menadione","niacin","nicotinamide","pantothenicacid","pyridoxine","retinol","acetylsalicylicacid","acetaminophen","sulfanilamide","methylsalicylate","paminophenol"],
   aroma:["cinnamicacid","methylnaphthalene","benzene","toluene","styrene","cumene","phenol","aniline","naphthalene","naphthol","pxylene","oxylene","divinylbenzene","benzaldehyde","bisphenola","dimethylaniline"]
 };
 const DYE_COLORS={methylorange:"#ff8a1f",methylred:"#e11d48",sudan1:"#e0301e",orange2:"#ff6a00",parahydroxyazobenzene:"#f5c518"};
@@ -1788,7 +1817,7 @@ function onDeployFromHand(category,uid){
   const hand=category==="main"?game.mainHand:game.subHand;
   const idx=hand.findIndex(c=>c.uid===uid);
   if(idx===-1) return;
-  const [card]=hand.splice(idx,1);
+  const card=(game.special&&category==="sub")?createSubCard(hand[idx]):hand.splice(idx,1)[0];
   game.playerField.push(card);
   if(card.kind==="polymer") addLog(`🛡️ 高分子シールド展開：${card.name} (RANK ${card.rank} / 反撃${card.counterDmg}DMG) を場に配置した！`,"shield");
   else addLog(`${card.name} (${card.formula}) を場に出した。`);
@@ -1879,6 +1908,7 @@ function guessLog(a,gb,nb){
   if(nb) t+=" ⚗️ 酸と塩基の中和ボーナス+5";
   return t;
 }
+DOU.saligenin=4; DOU.salicin=5; CHIRAL.salicin=5;
 function getAttackPlan(sel){
   if(game.over||game.mode!=="normal"||game.usedAttack) return null;
   const ok=c=>c.category==="main"&&(c.kind==="molecule"||c.kind==="amino")&&!c.acted;
@@ -1934,7 +1964,7 @@ function executeAttack(){
     if(a.id==="tcdd"){ game.cpuDot=2; addLog("☠️ ダイオキシンの余韻：相手は次の2ターン、ターン開始時に5ダメージ。","dmg"); }
     checkVictoryState();
   }
-  if(!game.over) applyHeal(cbf.heal);
+  if(!game.over) applyHeal(cbf.heal+(a.id==="salicin"&&!blocked?5:0));
   renderAll();
 }
 function toggleRetreatMode(){
@@ -1952,13 +1982,13 @@ function confirmRetreat(){
   if(game.mainHand.length+sel.filter(c=>c.category==="main").length>RETREAT_MAIN_CAP){
     addLog(`メイン手札の退却上限（最大${RETREAT_MAIN_CAP}枚）を超えるため回収できません。`,"sys"); return;
   }
-  if(game.subHand.length+sel.filter(c=>c.category==="sub").length>RETREAT_SUB_CAP){
+  if(!game.special&&game.subHand.length+sel.filter(c=>c.category==="sub").length>RETREAT_SUB_CAP){
     addLog(`サブ手札の退却上限（最大${RETREAT_SUB_CAP}枚）を超えるため回収できません。`,"sys"); return;
   }
   const names=[];
   sel.forEach(card=>{
     game.playerField=game.playerField.filter(c=>c.uid!==card.uid);
-    (card.category==="main"?game.mainHand:game.subHand).push(card);
+    if(card.category==="main") game.mainHand.push(card); else if(!game.special) game.subHand.push(card);
     names.push(card.name);
   });
   game.selectedFieldUids=[];
@@ -1975,7 +2005,7 @@ function toggleExchangeMode(){
 }
 function toggleSelectExchangeCard(uid){
   { const c0=[...game.mainHand,...game.subHand].find(x=>x.uid===uid); if(!tutGate("exSel",c0&&c0.id)) return; }
-  if(game.subHand.some(c=>c.uid===uid&&c.fixed)){ addLog("マイ試薬は固定枠のため交換できません。","sys"); return; }
+  if(game.subHand.some(c=>c.uid===uid&&c.fixed)){ addLog(game.special?"試薬棚のカードは交換できません（好きなだけ場に出せます）。":"マイ試薬は固定枠のため交換できません。","sys"); return; }
   if(game.selectedExchangeUids.includes(uid)) game.selectedExchangeUids=game.selectedExchangeUids.filter(id=>id!==uid);
   else if(game.selectedExchangeUids.length<exLimit()) game.selectedExchangeUids.push(uid);
   else addLog(`手札交換は1ターンに${exLimit()}枚までです。`,"sys");
@@ -2012,7 +2042,7 @@ function renderPicker(){
   let list;
   if(isMain){
     const key=c=>c.kind==="polymer"?1000+c.rank:c.lv;
-    list=COMPOUNDS.filter(c=>isBaseDraw(c)||game.unlocked.includes(c.id)).sort((a,b)=>key(a)-key(b));
+    list=COMPOUNDS.filter(c=>isBaseDraw(c)||(game.unlocked.includes(c.id)&&specialOK(c))).sort((a,b)=>key(a)-key(b));
   } else list=REAGENTS.slice();
   const g=$("pickGrid"); g.innerHTML="";
   list.forEach(o=>{
@@ -2588,6 +2618,15 @@ Object.assign(SIMP,{
  "polyglutamicacid":"ゲーム：グルタミン酸＋重合の1回。\n実際：納豆菌が作るのは、側鎖のカルボキシ基でつながったγ型です。",
  "polylysine":"ゲーム：リシン＋重合の1回。\n実際：放線菌が作る25〜35個ほどのε型ポリマーです。"
 });
+
+Object.assign(NOTES,{
+ "saligenin":"【サリゲニン】サリシンが体内で加水分解されてできるアルコール。さらに酸化されてサリチル酸になります。",
+ "salicin":"【サリシン】柳（ヤナギ）の樹皮に含まれる配糖体。古くから解熱・鎮痛に使われ、アスピリンの発見のきっかけになりました。\n\n⚡鎮痛：攻撃が通ると、自分のHPが5回復する。"
+});
+Object.assign(SIMP,{
+ "saligenin":"ゲーム：フェノール＋ホルムアルデヒド＋NaOHの1回。\n実際：塩基性条件でフェノールとホルムアルデヒドが反応します（ベークライトの初期段階と同じ反応）。o-体とp-体が混ざって生じます。",
+ "salicin":"ゲーム：サリゲニン＋β-グルコース＋リン酸触媒の1回。\n実際：グリコシド結合は保護基を使う多段階の合成が必要です。植物は酵素（グリコシルトランスフェラーゼ）で作ります。"
+});
 function showStructure(card){
   const key=card.mode||card.id;
   const base=(COMPOUNDS.find(c=>c.id===card.id)||REAGENTS.find(r=>r.id===card.id)||NAOH_MODES.find(r=>r.id===key)||HEAT_MODES.find(r=>r.id===key)||HAL_MODES.find(r=>r.id===key)||{});
@@ -2666,6 +2705,7 @@ function renderAll(){
     $("dealtLine").style.display="none"; $("noHpLine").style.display="none";
     $("btnFinishResearch").style.display="none";
   }
+  $("playerMaxText").textContent=game.maxHP||100; $("cpuMaxText").textContent=game.maxHP||100;
   $("playerHpText").textContent=game.playerHP;
   $("cpuHpText").textContent=game.cpuHP;
   $("playerHpBar").style.width=`${Math.max(0,Math.min(100,game.playerHP/(game.maxHP||100)*100))}%`;
@@ -2686,7 +2726,8 @@ function renderAll(){
   });
   $("mainHandCount").textContent=`${game.mainHand.length} / ${DRAW_MAIN_TARGET} (退却上限 ${RETREAT_MAIN_CAP})`;
   fillGrid("mainHandGrid",game.mainHand,`メイン手札なし（ターン終了時に${DRAW_MAIN_TARGET}枚まで補充）`,handOpts("main"));
-  $("subHandCount").textContent=`${game.subHand.length} / ${DRAW_SUB_TARGET} (退却上限 ${RETREAT_SUB_CAP})`;
+  $("subTitle").textContent=game.special?"REAGENT SHELF（好きな試薬を何度でも場に出せる）":"SUB HAND（試薬・触媒・加熱・重合）";
+  $("subHandCount").textContent=game.special?"全種類":`${game.subHand.length} / ${DRAW_SUB_TARGET} (退却上限 ${RETREAT_SUB_CAP})`;
   fillGrid("subHandGrid",game.subHand,`サブ手札なし（ターン終了時に${DRAW_SUB_TARGET}枚まで補充）`,handOpts("sub"));
   updateControlsUI();
 }
@@ -2796,7 +2837,7 @@ function leaveRoom(){
   net.session++;
   if(net.peer) net.peer.destroy();
   clockStop();
-  Object.assign(net,{active:false,peer:null,conn:null,myTurn:false,pending:false,sentCount:-1});
+  Object.assign(net,{active:false,peer:null,conn:null,myTurn:false,pending:false,sentCount:-1,spMsg:false});
   setLabels(false);
 }
 function setLabels(online){
@@ -2836,13 +2877,14 @@ function bind(conn,session){
   });
 }
 function startOnline(){
-  researchMode=false; marathonMode=false; net.oppRating=1000; net.rateReplied=false; net.active=true; clockReset();
+  researchMode=false; marathonMode=false; specialMode=net.isHost?specialPref:!!net.spMsg; net.oppRating=1000; net.rateReplied=false; net.active=true; clockReset();
   send({t:"rate",r:profile?(profile.stats.rating??1000):1000}); net.myTurn=net.isHost; net.pending=false; net.sentCount=-1; net.sentHP=null;
   initGame();
   game.cpuHand=[];
+  if(net.isHost) send({t:"mode",sp:specialMode?1:0});
   $("logBox").innerHTML="";
   setLabels(true);
-  addLog(`オンライン対戦開始！ ${net.myTurn?"あなたが先攻です。":"相手が先攻です。"}`,"sys");
+  addLog(`オンライン対戦開始！ ${net.myTurn?"あなたが先攻です。":"相手が先攻です。"}${game.special?"（🌟とくべつモード）":""}`,"sys");
   $("home").style.display="none";
   renderAll();
 }
@@ -2880,8 +2922,13 @@ function finishOnline(title,msg){
   $("gameOverBox").style.display="block";
   renderAll();
 }
-const hpValue=v=>Math.max(0,Math.min(100,Number(v)||0));
+const hpValue=v=>Math.max(0,Math.min((game&&game.maxHP)||100,Number(v)||0));
 function onMessage(m){
+  if(m.t==="mode"){
+    net.spMsg=!!m.sp;
+    if(net.active&&!net.isHost&&specialMode!==net.spMsg){ specialMode=net.spMsg; initGame(); game.cpuHand=[]; $("logBox").innerHTML=""; addLog(`オンライン対戦開始！ 相手が先攻です。${game.special?"（🌟とくべつモード）":""}`,"sys"); renderAll(); }
+    return;
+  }
   if(m.t==="field"){
     const n=Math.max(0,Math.min(MAX_FIELD,m.n|0));
     game.cpuField=Array.from({length:n},()=>({}));
@@ -2926,7 +2973,7 @@ function onMessage(m){
     net.pending=false;
     const before=game.playerHP;
     game.cpuHP=hpValue(m.defenderHP); game.playerHP=hpValue(m.attackerHP);
-    if(game.cpuHP>0) applyHeal(net.pendingHeal|0); net.pendingHeal=0;
+    if(game.cpuHP>0) applyHeal((net.pendingHeal|0)+(net.pendingSal&&!m.blocked?5:0)); net.pendingHeal=0; net.pendingSal=false;
     const cbCard=m.cbId?COMPOUNDS.find(c=>c.id===m.cbId&&c.kind==="polymer"):null;
     if(cbCard){
       const k=game.playerField.findIndex(c=>c.id===cbCard.id);
@@ -2971,7 +3018,7 @@ executeAttack=function(){
   const cbf=chrBuff(game.chr,a,game.flStreak);
   a.effLv=a.lv+plan.bonus+cbf.lv; a.chrTag=chrBuffText(cbf); a.chrBuf=cbf; if(sup) a.supName=sup.name;
   if(cbf.name&&chrOf(game.chr).stk) game.flThis=true;
-  net.pendingHeal=cbf.heal;
+  net.pendingHeal=cbf.heal; net.pendingSal=a.id==="salicin";
   game.usedAttack=true; net.pending=true;
   game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
   game.selectedFieldUids=[];
